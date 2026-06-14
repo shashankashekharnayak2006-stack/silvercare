@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SilverCare AI - Senior Healthcare Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sky: #3B82C4; --sky-light: #EBF4FF; --sky-dark: #1A5DA0;
+  --sage: #6BAF8D; --sage-light: #E8F5EE;
+  --coral: #E8725A; --coral-light: #FDF0ED;
+  --navy: #1A2B4A; --navy-soft: #2C3E5E;
+  --cream: #FDF8F3; --warm-white: #FFFFFF;
+  --text-muted: #5A6A7E; --border: rgba(26,43,74,0.1);
+  --radius: 16px; --radius-sm: 10px;
+  --pink-brand: #E91E63; --pink-light: #FFF0F5;
+  --pink-dark: #880E4F; --pink-border: rgba(233,30,99,0.15);
+  --purple: #7C3AED; --purple-light: #F3F0FF;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--cream); color: var(--navy); font-size: 17px; line-height: 1.7; }
+
+/* NAV */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(253,248,243,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 5%; display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.nav-logo { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: var(--navy); letter-spacing: -0.5px; cursor: pointer; }
+.nav-logo span { color: var(--sky); }
+.nav-links { display: flex; gap: 24px; align-items: center; }
+.nav-links a { text-decoration: none; color: var(--text-muted); font-size: 15px; font-weight: 500; transition: color 0.2s; }
+.nav-links a:hover { color: var(--navy); }
+.nav-cta { background: var(--sky); color: white !important; padding: 10px 24px; border-radius: 50px; font-size: 15px !important; font-weight: 600 !important; cursor: pointer; border: none; transition: background 0.2s; }
+.nav-cta:hover { background: var(--sky-dark) !important; }
+
+/* STATUS BAR */
+.status-role-bar { position: fixed; top: 72px; left: 0; right: 0; z-index: 199; background: var(--navy-soft); color: white; padding: 6px 5%; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+.status-role-bar.admin-theme { background: #512DA8; }
+.logout-btn { background: rgba(255,255,255,0.2); border: none; padding: 4px 12px; border-radius: 4px; color: white; cursor: pointer; font-size: 12px; }
+.logout-btn:hover { background: rgba(255,255,255,0.35); }
+
+/* HERO */
+.hero { min-height: 100vh; display: flex; align-items: center; padding: 160px 5% 80px; position: relative; overflow: hidden; }
+.hero-bg-circle { position: absolute; border-radius: 50%; opacity: 0.07; pointer-events: none; }
+.hero-bg-circle:nth-child(1) { width: 600px; height: 600px; background: var(--sky); top: -100px; right: -100px; }
+.hero-bg-circle:nth-child(2) { width: 400px; height: 400px; background: var(--sage); bottom: -50px; left: 30%; }
+.hero-content { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; width: 100%; }
+.hero-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--sage-light); color: #3a8a62; border: 1px solid rgba(107,175,141,0.3); padding: 6px 16px; border-radius: 50px; font-size: 13px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 28px; }
+.pulse-dot { width: 8px; height: 8px; background: var(--sage); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.4);opacity:0.7;} }
+.hero-title { font-family: 'Playfair Display', serif; font-size: clamp(40px,4.5vw,62px); font-weight: 700; line-height: 1.1; letter-spacing: -1.5px; color: var(--navy); margin-bottom: 24px; }
+.hero-title em { font-style: normal; color: var(--sky); }
+.hero-subtitle { font-size: 18px; color: var(--text-muted); font-weight: 400; line-height: 1.7; margin-bottom: 40px; max-width: 480px; }
+.hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+.btn-primary { background: var(--navy); color: white; padding: 16px 36px; border-radius: 50px; font-size: 16px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s, transform 0.15s; cursor: pointer; border: none; }
+.btn-primary:hover { background: var(--navy-soft); transform: translateY(-2px); }
+.btn-outline { background: transparent; color: var(--navy); padding: 16px 36px; border-radius: 50px; font-size: 16px; font-weight: 600; text-decoration: none; border: 2px solid var(--border); display: inline-flex; align-items: center; gap: 8px; transition: border-color 0.2s, background 0.2s; cursor: pointer; }
+.btn-outline:hover { border-color: var(--navy); background: rgba(26,43,74,0.04); }
+.hero-stats { display: flex; gap: 32px; margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--border); }
+.stat-num { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--navy); line-height: 1; }
+.stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+
+/* HERO VISUAL */
+.hero-visual { position: relative; display: flex; justify-content: center; align-items: center; }
+.phone-frame { width: 280px; background: var(--warm-white); border-radius: 36px; border: 8px solid var(--navy); padding: 24px 20px; box-shadow: 0 40px 80px rgba(26,43,74,0.15); position: relative; z-index: 2; }
+.phone-notch { width: 80px; height: 10px; background: var(--navy); border-radius: 10px; margin: 0 auto 20px; }
+.phone-status { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); margin-bottom: 16px; }
+.phone-greeting { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.phone-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+.health-cards { display: flex; flex-direction: column; gap: 10px; }
+.hcard { background: var(--cream); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: transform 0.2s; }
+.hcard:hover { transform: scale(1.03); }
+.hcard-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.hcard-label { font-size: 11px; color: var(--text-muted); }
+.hcard-val { font-size: 16px; font-weight: 700; color: var(--navy); }
+.sos-btn { margin-top: 14px; background: var(--coral); color: white; border-radius: 12px; padding: 12px; text-align: center; font-size: 14px; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: background 0.2s; border: none; width: 100%; }
+.sos-btn:hover { background: #d15f47; }
+.heartbeat-card { position: absolute; right: -40px; top: 50px; background: var(--warm-white); border-radius: 14px; padding: 14px 18px; box-shadow: 0 8px 30px rgba(26,43,74,0.1); border: 1px solid var(--border); z-index: 3; min-width: 160px; cursor: pointer; }
+.hb-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.hb-val { font-size: 22px; font-weight: 700; color: var(--coral); display: flex; align-items: center; gap: 6px; }
+.heart-icon { animation: heartbeat 1.2s ease-in-out infinite; display: inline-block; }
+@keyframes heartbeat { 0%,100%{transform:scale(1);} 14%{transform:scale(1.25);} 28%{transform:scale(1);} 42%{transform:scale(1.15);} 56%{transform:scale(1);} }
+.med-card { position: absolute; left: -50px; bottom: 80px; background: var(--warm-white); border-radius: 14px; padding: 12px 16px; box-shadow: 0 8px 30px rgba(26,43,74,0.1); border: 1px solid var(--border); z-index: 3; min-width: 150px; cursor: pointer; }
+.med-title { font-size: 11px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+.med-pill { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.med-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* SECTIONS */
+section { padding: 100px 5%; }
+.section-inner { max-width: 1100px; margin: 0 auto; }
+.section-eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--sky); margin-bottom: 16px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: clamp(32px,3.5vw,48px); font-weight: 700; letter-spacing: -1px; color: var(--navy); line-height: 1.15; margin-bottom: 20px; }
+.section-desc { font-size: 18px; color: var(--text-muted); max-width: 580px; line-height: 1.7; }
+
+/* FEATURES */
+.features-bg { background: var(--warm-white); }
+.features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 60px; }
+.feature-card { background: var(--cream); border-radius: var(--radius); padding: 32px 28px; transition: transform 0.2s; position: relative; overflow: hidden; cursor: pointer; }
+.feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 3px 3px 0 0; }
+.feature-card.blue::before { background: var(--sky); }
+.feature-card.green::before { background: var(--sage); }
+.feature-card.coral::before { background: var(--coral); }
+.feature-card:hover { transform: translateY(-4px); }
+.feature-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 20px; }
+.icon-blue { background: var(--sky-light); }
+.icon-green { background: var(--sage-light); }
+.icon-coral { background: var(--coral-light); }
+.feature-title { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+.feature-desc { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+/* HOW IT WORKS */
+.how-it-works { background: var(--navy); }
+.how-it-works .section-eyebrow { color: var(--sage); }
+.how-it-works .section-title { color: white; }
+.how-it-works .section-desc { color: rgba(255,255,255,0.6); }
+.steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; margin-top: 60px; position: relative; }
+.steps::before { content: ''; position: absolute; top: 30px; left: 10%; right: 10%; height: 1px; background: rgba(255,255,255,0.15); }
+.step { text-align: center; padding: 0 20px; position: relative; }
+.step-num { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: white; position: relative; z-index: 1; }
+.step:first-child .step-num { background: var(--sky); border-color: var(--sky); }
+.step-title { font-size: 16px; font-weight: 700; color: white; margin-bottom: 10px; }
+.step-desc { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+/* WELLNESS */
+.wellness { background: var(--cream); }
+.wellness-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; margin-top: 60px; }
+.wellness-visual { background: var(--warm-white); border-radius: 24px; padding: 36px; border: 1px solid var(--border); cursor: pointer; }
+.wellness-title-sm { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+.wellness-metric { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.wellness-metric:last-child { border-bottom: none; }
+.wm-left { display: flex; align-items: center; gap: 14px; }
+.wm-icon { font-size: 22px; }
+.wm-name { font-size: 15px; font-weight: 600; color: var(--navy); }
+.wm-time { font-size: 12px; color: var(--text-muted); }
+.wm-status { font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 50px; }
+.status-good { background: var(--sage-light); color: #2d7a55; }
+.status-warn { background: #fff6e0; color: #9b6e00; }
+.status-ok { background: var(--sky-light); color: var(--sky-dark); }
+.wellness-list { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+.wellness-list li { display: flex; gap: 16px; align-items: flex-start; cursor: pointer; }
+.wi-icon { width: 44px; height: 44px; flex-shrink: 0; background: var(--sky-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.wi-text h4 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.wi-text p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+/* TESTIMONIALS */
+.testimonials { background: var(--warm-white); }
+.testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 60px; }
+.testi-card { background: var(--cream); border-radius: var(--radius); padding: 32px 28px; }
+.testi-stars { font-size: 16px; margin-bottom: 16px; color: #f5a623; }
+.testi-quote { font-size: 15px; color: var(--navy); line-height: 1.7; margin-bottom: 24px; font-style: italic; }
+.testi-author { display: flex; align-items: center; gap: 12px; }
+.testi-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: white; flex-shrink: 0; }
+.testi-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+.testi-role { font-size: 12px; color: var(--text-muted); }
+
+/* CTA */
+.cta-section { background: linear-gradient(135deg, var(--sky) 0%, var(--sky-dark) 100%); text-align: center; padding: 100px 5%; }
+.cta-inner { max-width: 700px; margin: 0 auto; }
+.cta-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(32px,4vw,52px); font-weight: 700; color: white; letter-spacing: -1px; line-height: 1.15; margin-bottom: 20px; }
+.cta-section p { font-size: 18px; color: rgba(255,255,255,0.75); margin-bottom: 40px; }
+.cta-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.cta-btn-primary { background: white; color: var(--sky-dark); padding: 16px 40px; border-radius: 50px; font-size: 16px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: none; transition: transform 0.15s; }
+.cta-btn-primary:hover { transform: translateY(-2px); }
+.cta-btn-outline { background: transparent; color: white; padding: 16px 40px; border-radius: 50px; font-size: 16px; font-weight: 600; text-decoration: none; border: 2px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: border-color 0.2s; }
+.cta-btn-outline:hover { border-color: white; }
+
+/* FOOTER */
+footer { background: var(--navy); padding: 60px 5% 40px; }
+.footer-inner { max-width: 1100px; margin: 0 auto; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; padding-bottom: 50px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.footer-brand p { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.7; max-width: 280px; margin-top: 12px; }
+.footer-col h4 { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.9); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+.footer-col a { display: block; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none; margin-bottom: 10px; transition: color 0.2s; }
+.footer-col a:hover { color: rgba(255,255,255,0.9); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 30px; font-size: 13px; color: rgba(255,255,255,0.35); }
+
+/* ── MODAL ── */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(26,43,74,0.6); backdrop-filter: blur(8px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal-box { background: var(--cream); width: 100%; max-width: 680px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: 0 30px 60px rgba(26,43,74,0.2); overflow: hidden; animation: modalEnter 0.3s ease; max-height: 90vh; display: flex; flex-direction: column; }
+@keyframes modalEnter { from{transform:translateY(20px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+.modal-header { padding: 24px 32px; background: var(--warm-white); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--navy); }
+.modal-close { font-size: 28px; color: var(--text-muted); cursor: pointer; border: none; background: none; line-height: 1; }
+.modal-close:hover { color: var(--navy); }
+.modal-body { padding: 28px 32px; overflow-y: auto; flex: 1; }
+
+/* FORMS */
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
+.form-input, .form-select, .form-textarea { width: 100%; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--warm-white); font-family: inherit; font-size: 15px; color: var(--navy); outline: none; transition: border-color 0.2s; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--sky); }
+.form-textarea { min-height: 80px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* AUTH */
+.auth-tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--border); margin-bottom: 24px; padding-bottom: 12px; }
+.auth-tab-btn { flex: 1; background: none; border: none; font-size: 15px; font-weight: 600; color: var(--text-muted); padding: 8px; cursor: pointer; border-radius: 6px; }
+.auth-tab-btn.active { color: var(--sky-dark); background: var(--sky-light); }
+
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 14px 20px; border-radius: var(--radius-sm); border: 2px solid var(--border); background: var(--warm-white); font-size: 16px; font-weight: 600; color: var(--navy); cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
+.google-btn:hover { border-color: var(--sky); box-shadow: 0 4px 16px rgba(59,130,196,0.15); }
+.google-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+/* BADGES */
+.badge-p { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-p.success { background: var(--sage-light); color: #2d7a55; }
+.badge-p.danger { background: var(--coral-light); color: #c44d34; }
+.badge-p.warn { background: #fff6e0; color: #9b6e00; }
+.badge-p.info { background: var(--sky-light); color: var(--sky-dark); }
+
+/* LIST CARDS */
+.list-item-card { background: var(--warm-white); border: 1px solid var(--border); padding: 14px 18px; border-radius: var(--radius-sm); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+/* CHAT */
+.chat-container { display: flex; flex-direction: column; height: 360px; background: var(--warm-white); border-radius: var(--radius-sm); border: 1px solid var(--border); overflow: hidden; margin-bottom: 12px; }
+.chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 82%; padding: 10px 16px; border-radius: 14px; font-size: 14px; line-height: 1.55; }
+.msg.user { background: var(--sky-light); color: var(--navy-soft); align-self: flex-end; border-bottom-right-radius: 2px; }
+.msg.ai { background: var(--cream); color: var(--navy); align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid var(--border); }
+.msg.system { background: #fff6e0; color: #9b6e00; align-self: center; font-size: 12px; font-style: italic; border-radius: 20px; padding: 6px 14px; }
+.chat-input-area { display: flex; border-top: 1px solid var(--border); padding: 8px; background: var(--cream); gap: 8px; }
+.chat-input { flex: 1; border: none; background: transparent; padding: 8px; font-size: 14px; outline: none; font-family: inherit; }
+.chat-send-btn { background: var(--sky); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.chat-voice-btn { background: var(--sage); color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 16px; }
+.typing-indicator { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+.typing-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); animation: typingBounce 1.4s infinite; }
+.typing-dot:nth-child(2){animation-delay:.2s;} .typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes typingBounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-8px);}}
+
+/* ── FLOATING CHAT BUBBLE ── */
+.float-chat-wrapper { position: fixed; bottom: 24px; right: 24px; z-index: 500; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.float-chat-btn { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--sky), var(--sky-dark)); border: none; cursor: pointer; font-size: 26px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(59,130,196,0.4); transition: transform 0.2s; }
+.float-chat-btn:hover { transform: scale(1.1); }
+.float-chat-panel { width: 360px; height: 480px; background: var(--cream); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(26,43,74,0.2); display: none; flex-direction: column; overflow: hidden; animation: slideUpChat 0.25s ease; }
+.float-chat-panel.open { display: flex; }
+@keyframes slideUpChat{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.float-chat-header { background: linear-gradient(135deg, var(--sky), var(--sky-dark)); padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; }
+.float-chat-header h4 { color: white; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.float-chat-header p { color: rgba(255,255,255,0.7); font-size: 12px; }
+.float-chat-close { background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.float-chat-messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.float-chat-input-area { display: flex; border-top: 1px solid var(--border); padding: 10px; background: white; gap: 8px; }
+.float-chat-input { flex: 1; border: 1px solid var(--border); background: var(--cream); padding: 8px 12px; border-radius: 20px; font-size: 13px; outline: none; font-family: inherit; }
+.float-chat-input:focus { border-color: var(--sky); }
+.float-send-btn { background: var(--sky); color: white; border: none; padding: 8px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.float-chat-unread { position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; background: var(--coral); border-radius: 50%; font-size: 10px; font-weight: 700; color: white; display: flex; align-items: center; justify-content: center; }
+
+/* CARE MAP */
+.interactive-map-frame { width: 100%; height: 280px; background: #e5edf4; border-radius: var(--radius-sm); border: 1px solid var(--border); position: relative; overflow: hidden; margin-top: 14px; }
+.map-grid-lines { position: absolute; width: 200%; height: 200%; top: -50%; left: -50%; background-image: radial-gradient(circle,rgba(0,0,0,0.03) 1px,transparent 1px),linear-gradient(rgba(0,0,0,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.02) 1px,transparent 1px); background-size: 16px 16px,40px 40px,40px 40px; transform: rotate(5deg); pointer-events: none; }
+.map-highway { position: absolute; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.map-marker-pin { position: absolute; cursor: pointer; transform: translate(-50%,-100%); transition: all 0.3s cubic-bezier(0.175,0.885,0.32,1.275); display: flex; flex-direction: column; align-items: center; z-index: 10; }
+.map-marker-pin:hover { transform: translate(-50%,-110%) scale(1.1); z-index: 20; }
+.pin-bubble { background: var(--navy); color: white; padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 2px; }
+.pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+.route-poly-svg { position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; }
+
+/* GRAPHS */
+.graph-panel-toggle { display: flex; align-items: center; gap: 10px; background: var(--sky-light); border: 1px solid rgba(59,130,196,0.2); border-radius: var(--radius-sm); padding: 12px 18px; margin-bottom: 18px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--sky-dark); transition: background 0.2s; }
+.graph-panel-toggle:hover { background: #d6eaff; }
+.graph-panel-toggle .toggle-arrow { font-size: 12px; margin-left: auto; transition: transform 0.25s; }
+.graph-panel-toggle.open .toggle-arrow { transform: rotate(180deg); }
+.graph-panel-body { display: none; background: var(--warm-white); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 18px; }
+.graph-panel-body.open { display: block; animation: slideDown 0.25s ease; }
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.graph-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.graph-tab-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--cream); font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
+.graph-tab-btn.active { background: var(--sky); color: white; border-color: var(--sky); }
+.graph-no-data { text-align: center; padding: 28px; color: var(--text-muted); font-size: 14px; }
+
+/* HEALTH TRENDS SECTION */
+.trends-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 40px; }
+.trend-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; cursor: pointer; transition: transform 0.2s; }
+.trend-card:hover { transform: translateY(-3px); }
+.trend-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.trend-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.trend-title { font-size: 15px; font-weight: 700; color: var(--navy); }
+.trend-subtitle { font-size: 12px; color: var(--text-muted); }
+.trend-value { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.trend-change { font-size: 13px; font-weight: 600; }
+.trend-change.up { color: #e85a5a; }
+.trend-change.down { color: var(--sage); }
+.trend-chart { margin-top: 14px; width: 100%; height: 60px; }
+
+/* MENSTRUAL */
+.embedded-menstrual-section { max-width: 1100px; margin: 40px auto -40px; padding: 0 5%; display: none; }
+.embedded-menstrual-card { background: var(--pink-light); border: 1px solid var(--pink-border); border-radius: var(--radius); padding: 32px; }
+
+/* ADHERENCE */
+.adherence-bar-wrap { height: 8px; background: var(--border); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.adherence-bar { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+/* UPLOAD AREA */
+.upload-zone { border: 2px dashed var(--border); border-radius: var(--radius-sm); padding: 32px; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.upload-zone:hover, .upload-zone.drag-over { border-color: var(--sky); background: var(--sky-light); }
+.upload-zone input { display: none; }
+.upload-zone p { font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+
+/* SPINNER */
+.spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--sky); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 10px; }
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* AI RESULT BOX */
+.ai-result-box { background: var(--sky-light); border: 1px solid rgba(59,130,196,0.25); border-radius: var(--radius-sm); padding: 20px; margin-top: 18px; font-size: 14px; line-height: 1.75; color: var(--navy); }
+.ai-result-box h4 { font-size: 15px; margin-bottom: 10px; color: var(--sky-dark); }
+
+/* GROQ BADGE */
+.groq-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--purple-light); color: var(--purple); border: 1px solid rgba(124,58,237,0.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 14px; }
+
+/* CHRONIC TRACKER */
+.vitals-log-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+.vitals-log-table th { background: var(--cream); padding: 8px 12px; text-align: left; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+.vitals-log-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.vitals-log-table tr:last-child td { border-bottom: none; }
+
+/* FAMILY */
+.family-member-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 12px; }
+.family-member-card h4 { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+.family-stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; font-size: 13px; }
+.family-stat { background: var(--cream); padding: 8px 10px; border-radius: 8px; text-align: center; }
+.family-stat span { display: block; font-weight: 700; font-size: 15px; color: var(--navy); }
+.family-stat small { color: var(--text-muted); font-size: 11px; }
+
+/* ALERT ITEM */
+.alert-item { background: var(--warm-white); border-left: 4px solid var(--coral); border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; }
+.alert-item.warn { border-color: #f59e0b; }
+.alert-item.info { border-color: var(--sky); }
+.alert-item.ok { border-color: var(--sage); }
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .hero-content{grid-template-columns:1fr;gap:40px;}
+  .hero-visual{display:none;}
+  .features-grid,.testi-grid,.trends-grid{grid-template-columns:1fr;}
+  .wellness-grid,.footer-top,.steps{grid-template-columns:1fr;}
+  .steps::before{display:none;}
+  .form-row{grid-template-columns:1fr;}
+  .float-chat-panel{width:calc(100vw - 24px);}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">Silver<span>Care</span> AI</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#wellness">Wellness</a>
+    <button onclick="openAppModal('systemLoginGateway')" class="nav-cta" id="navUserBadge">Sign In / Register</button>
+  </div>
+</nav>
+
+<div class="status-role-bar" id="systemSessionBar">
+  <div style="font-size:13px;">Status: <strong id="currentActiveSessionRole">Connecting…</strong></div>
+  <div id="sessionActionWrapper" style="display:none;gap:8px;align-items:center;display:none;">
+    <button class="logout-btn" onclick="openAppModal('userProfile')">👤 Profile</button>
+    <button class="logout-btn" onclick="openAppModal('liveDashboard')">📊 Log Vitals</button>
+    <button class="logout-btn" onclick="openAppModal('medicineReminders')">💊 Meds</button>
+    <button class="logout-btn" style="background:rgba(232,114,90,0.4);" onclick="openAppModal('emergencySos')">🆘 SOS</button>
+    <button class="logout-btn" onclick="terminateSessionOverridePipeline()">Sign Out</button>
+  </div>
+</div>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-bg-circle"></div>
+  <div class="hero-bg-circle"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-badge"><div class="pulse-dot"></div>AI-Powered Senior Healthcare</div>
+      <h1 class="hero-title">Caring Beyond<br><em>Distance,</em><br>Powered by AI.</h1>
+      <p class="hero-subtitle">A complete digital companion for senior citizens — medication reminders, emergency SOS, family monitoring, and AI health guidance, all in one place.</p>
+      <div class="hero-actions">
+        <button onclick="openAppModal('systemLoginGateway')" class="btn-primary">Start Free Today ›</button>
+        <a href="#features" class="btn-outline">Explore Features</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num" id="statSeniors">50K+</div><div class="stat-label">Seniors supported</div></div>
+        <div class="stat-item"><div class="stat-num" id="statUptime">99.9%</div><div class="stat-label">Uptime reliability</div></div>
+        <div class="stat-item"><div class="stat-num" id="statRating">4.9★</div><div class="stat-label">Family satisfaction</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-status"><span>9:41 AM</span><span>⬛⬛⬛ 100%</span></div>
+        <div class="phone-greeting" id="heroGreetingName">Good morning! 👋</div>
+        <div class="phone-sub">Here's your health snapshot</div>
+        <div class="health-cards">
+          <div class="hcard" onclick="openAppModal('liveDashboard')"><div class="hcard-icon icon-coral">🩸</div><div><div class="hcard-label">Blood Pressure</div><div class="hcard-val" id="heroBP">122/78</div></div></div>
+          <div class="hcard" onclick="openAppModal('liveDashboard')"><div class="hcard-icon icon-blue">💧</div><div><div class="hcard-label">Blood Sugar</div><div class="hcard-val" id="heroBS">98 mg/dL</div></div></div>
+          <div class="hcard" onclick="openAppModal('sleepTracker')"><div class="hcard-icon icon-green">😴</div><div><div class="hcard-label">Sleep Last Night</div><div class="hcard-val" id="heroSleep">7h 20m</div></div></div>
+        </div>
+        <button class="sos-btn" onclick="openAppModal('emergencySos')">🆘 Emergency SOS</button>
+      </div>
+      <div class="heartbeat-card" onclick="openAppModal('liveDashboard')">
+        <div class="hb-label">Heart Rate</div>
+        <div class="hb-val"><span class="heart-icon">❤️</span><span id="heroHR">72</span> bpm</div>
+        <svg width="120" height="36" viewBox="0 0 120 36" style="margin-top:8px;"><polyline points="0,18 15,18 22,6 30,30 38,10 46,22 54,18 70,18 78,4 86,32 94,14 102,22 110,18 120,18" fill="none" stroke="#E8725A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="med-card" onclick="openAppModal('medicineReminders')">
+        <div class="med-title">💊 Today's Medicines</div>
+        <div id="heroMedContainer">
+          <div class="med-pill"><span class="med-dot" style="background:#6BAF8D"></span> Metformin — 8 AM ✓</div>
+          <div class="med-pill"><span class="med-dot" style="background:#3B82C4"></span> Lisinopril — 2 PM</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MENSTRUAL PANEL ══ -->
+<div class="embedded-menstrual-section" id="integratedMenstrualWorkspacePanel">
+  <div class="embedded-menstrual-card">
+    <h3 style="font-family:'Playfair Display',serif;font-size:22px;margin-bottom:6px;font-weight:700;">🌸 Menstrual & Reproductive Health Station</h3>
+    <p style="font-size:14px;margin-bottom:20px;font-weight:500;color:var(--pink-dark);">Hormonal tracking engine monitoring cycle transitions and phase-specific lifestyle variables.</p>
+    <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:start;">
+      <form onsubmit="handleInlineMenstrualStateSave(event)" style="background:white;border:1px solid rgba(0,0,0,0.05);padding:20px;border-radius:var(--radius-sm);">
+        <div class="form-group">
+          <label class="form-label" style="color:var(--pink-dark);">Last Period Start Date</label>
+          <input type="date" class="form-input" id="inlineMensLastPeriodDateInp" value="2026-05-28" required onchange="updateGraphTimelineDates(this.value)" style="border-color:rgba(233,30,99,0.2);" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="color:var(--pink-dark);">Cycle Length (days)</label>
+          <input type="number" class="form-input" id="inlineCycleLength" value="28" min="21" max="35" style="border-color:rgba(233,30,99,0.2);" />
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px;">
+          <input type="checkbox" id="inlineMensConceptionToggleInp" style="width:18px;height:18px;accent-color:var(--pink-brand);" />
+          <label for="inlineMensConceptionToggleInp" class="form-label" style="margin-bottom:0;cursor:pointer;color:var(--pink-dark);font-weight:600;">Enable Fertility Window Overlay</label>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="color:var(--pink-dark);">Today's Symptoms</label>
+          <select class="form-select" id="inlineMensSymptomsInp" style="border-color:rgba(233,30,99,0.2);">
+            <option value="">None</option><option>Cramps</option><option>Bloating</option><option>Mood swings</option><option>Fatigue</option><option>Headache</option><option>Spotting</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="background:var(--pink-brand);padding:10px;font-size:14px;width:100%;justify-content:center;">Save Cycle Data</button>
+      </form>
+      <div style="background:white;padding:20px;border-radius:var(--radius-sm);border:1px solid rgba(233,30,99,0.1);">
+        <h4 style="font-size:15px;margin-bottom:8px;font-weight:700;">Hormonal Phase Timeline</h4>
+        <div id="menstrualPhaseInfo" style="background:var(--pink-light);border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;color:var(--pink-dark);font-weight:600;"></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;text-transform:uppercase;margin-bottom:10px;color:var(--text-muted);">
+          <span style="color:#E91E63;">Menstruation</span><span style="color:#FF9800;">Follicular</span><span style="color:#4CAF50;">Ovulation</span><span style="color:#9C27B0;">Luteal</span>
+        </div>
+        <svg width="100%" height="80" viewBox="0 0 400 80" style="background:#FFF8F9;border-radius:4px;">
+          <path d="M 0,65 Q 70,60 140,35 T 200,15 T 260,60 T 400,65" fill="none" stroke="#E91E63" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M 0,70 Q 150,70 200,65 Q 280,15 340,25 T 400,70" fill="none" stroke="#9C27B0" stroke-width="2" stroke-dasharray="3,3"/>
+          <line x1="0" y1="70" x2="400" y2="70" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+          <text id="graphDateDay1" x="10" y="78" font-size="9" fill="#880E4F" font-weight="500">Day 1</text>
+          <text id="graphDateDay10" x="135" y="78" font-size="9" fill="#880E4F" font-weight="500">Day 10</text>
+          <text id="graphDateDay14" x="190" y="78" font-size="9" fill="#880E4F" font-weight="500">Day 14</text>
+          <text id="graphDateDay28" x="340" y="78" font-size="9" fill="#880E4F" font-weight="500">Day 28</text>
+        </svg>
+        <div id="fertilityWindowBadge" style="margin-top:12px;display:none;background:#E8F5EE;border:1px solid rgba(107,175,141,0.3);padding:10px 14px;border-radius:8px;font-size:13px;color:#2d7a55;font-weight:600;"></div>
+      </div>
+    </div>
+    <h4 style="margin-top:24px;margin-bottom:12px;font-size:15px;font-weight:700;">Phase Nutrition Guide</h4>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:13px;line-height:1.5;">
+      <div style="background:white;padding:12px;border-radius:8px;border-top:3px solid #E91E63;"><strong style="color:#E91E63;display:block;margin-bottom:4px;">🩸 Menstruation</strong>Iron-rich foods, spinach, dark chocolate, ginger tea.</div>
+      <div style="background:white;padding:12px;border-radius:8px;border-top:3px solid #FF9800;"><strong style="color:#FF9800;display:block;margin-bottom:4px;">🌱 Follicular</strong>Probiotics, fermented foods, broccoli, light proteins.</div>
+      <div style="background:white;padding:12px;border-radius:8px;border-top:3px solid #4CAF50;"><strong style="color:#4CAF50;display:block;margin-bottom:4px;">🥚 Ovulation</strong>Antioxidants, berries, omega-3 fatty acids, salmon.</div>
+      <div style="background:white;padding:12px;border-radius:8px;border-top:3px solid #9C27B0;"><strong style="color:#9C27B0;display:block;margin-bottom:4px;">🍂 Luteal</strong>Magnesium, sweet potato, whole grains, chamomile.</div>
+    </div>
+    <div style="margin-top:20px;background:white;border-radius:var(--radius-sm);padding:16px;border:1px solid rgba(233,30,99,0.1);">
+      <h4 style="font-size:14px;margin-bottom:10px;">📅 Recent Cycle Logs</h4>
+      <div id="menstrualLogsContainer" style="font-size:13px;color:var(--text-muted);">No logs yet — save your first cycle entry above.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FEATURES ══ -->
+<section class="features-bg" id="features">
+  <div class="section-inner">
+    <div class="section-eyebrow">Everything you need</div>
+    <h2 class="section-title">Built for seniors,<br>trusted by families.</h2>
+    <p class="section-desc">SilverCare AI brings together essential health tools so seniors live confidently and families stay connected.</p>
+    <div class="features-grid">
+      <div class="feature-card blue" onclick="toggleFloatingChat()"><div class="feature-icon icon-blue">🤖</div><div class="feature-title">AI Health Chatbot</div><div class="feature-desc">Voice-enabled AI assistant answers health questions, explains prescriptions, and provides daily wellness guidance — powered by Groq AI.</div></div>
+      <div class="feature-card green" onclick="openAppModal('medicineReminders')"><div class="feature-icon icon-green">💊</div><div class="feature-title">Medicine Reminders</div><div class="feature-desc">Smart scheduling with dose alerts, adherence tracking, and missed-medication notifications sent to family members.</div></div>
+      <div class="feature-card coral" onclick="openAppModal('emergencySos')"><div class="feature-icon icon-coral">🆘</div><div class="feature-title">Emergency SOS</div><div class="feature-desc">One touch sends live location, emergency health profile, and critical medical info to family members and nearby responders instantly.</div></div>
+      <div class="feature-card green" onclick="openAppModal('familyDashboard')"><div class="feature-icon icon-green">👨‍👩‍👧</div><div class="feature-title">Family Dashboard</div><div class="feature-desc">Real-time visibility into medication adherence, sleep patterns, wellness check-ins, and emergency alerts — peace of mind across any distance.</div></div>
+      <div class="feature-card blue" onclick="openAppModal('healthPassport')"><div class="feature-icon icon-blue">📋</div><div class="feature-title">Health Passport QR</div><div class="feature-desc">A scannable QR code with blood group, allergies, conditions, and medications — giving healthcare providers instant, lifesaving information.</div></div>
+      <div class="feature-card coral" onclick="openAppModal('careMap')"><div class="feature-icon icon-coral">🗺️</div><div class="feature-title">Nearby Care Map</div><div class="feature-desc">Locate hospitals, pharmacies, and emergency facilities nearby with live routes — so help is never more than a tap away.</div></div>
+      <div class="feature-card blue" onclick="openAppModal('prescriptionScanner')"><div class="feature-icon icon-blue">📄</div><div class="feature-title">Prescription Scanner</div><div class="feature-desc">Upload prescription images — AI extracts medicines, dosages, and schedules automatically and adds them to your reminders.</div></div>
+      <div class="feature-card green" onclick="openAppModal('reportExplainer')"><div class="feature-icon icon-green">🩺</div><div class="feature-title">Medical Report Explainer</div><div class="feature-desc">Upload blood reports and lab results — AI explains every value in plain, easy language with actionable insights.</div></div>
+      <div class="feature-card coral" onclick="openAppModal('appointmentManager')"><div class="feature-icon icon-coral">📅</div><div class="feature-title">Appointment Manager</div><div class="feature-desc">Track and schedule doctor visits, set reminders, and keep a full visit history with notes.</div></div>
+      <div class="feature-card blue" onclick="openAppModal('symptomGuidance')"><div class="feature-icon icon-blue">🩺</div><div class="feature-title">Symptom Guidance</div><div class="feature-desc">AI-powered symptom checker with specialist recommendations and urgency assessment.</div></div>
+      <div class="feature-card green" onclick="openAppModal('chronicMonitor')"><div class="feature-icon icon-green">❤️</div><div class="feature-title">Chronic Condition Monitor</div><div class="feature-desc">Track diabetes, hypertension and long-term conditions with trend graphs and AI insights.</div></div>
+      <div class="feature-card coral" onclick="openAppModal('familyAlertCenter')"><div class="feature-icon icon-coral">🔔</div><div class="feature-title">Family Alert Center</div><div class="feature-desc">Real-time alerts for missed medicines, wellness risks, and SOS events sent to your family network.</div></div>
+      <div class="feature-card green" onclick="document.getElementById('integratedMenstrualWorkspacePanel').scrollIntoView({behavior:'smooth'})"><div class="feature-icon icon-green">🌸</div><div class="feature-title">Menopause & Cycle Tracker</div><div class="feature-desc">Track menstrual cycles, menopause symptoms, fertility windows, and hormonal wellness over time.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section class="how-it-works" id="how">
+  <div class="section-inner">
+    <div class="section-eyebrow">Getting started</div>
+    <h2 class="section-title">Up and running<br>in minutes.</h2>
+    <p class="section-desc">Designed for simplicity — no tech expertise required. SilverCare AI is built to be used by every senior.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-title">Sign Up</div><div class="step-desc">Sign in with Google and enter your health information. Dashboard personalises automatically.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-title">Add Medications</div><div class="step-desc">Log prescriptions, set reminder schedules, and invite family members to monitor your health.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-title">Track Daily</div><div class="step-desc">Log vitals each morning and chat with the AI assistant for health guidance anytime.</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-title">Stay Safe</div><div class="step-desc">Family gets real-time updates. In any emergency, SOS is one tap away.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WELLNESS ══ -->
+<section class="wellness" id="wellness">
+  <div class="section-inner">
+    <div class="section-eyebrow">Whole-person care</div>
+    <h2 class="section-title">Health is more than<br>just vital signs.</h2>
+    <p class="section-desc">SilverCare AI monitors physical health, emotional wellbeing, sleep, nutrition, and activity.</p>
+    <div class="wellness-grid">
+      <div class="wellness-visual" onclick="openAppModal('wellnessCheck')">
+        <div class="wellness-title-sm">Today's Wellness Summary · <span id="wellName">User</span></div>
+        <div class="wellness-metric"><div class="wm-left"><span class="wm-icon">😴</span><div><div class="wm-name">Sleep Quality</div><div class="wm-time" id="wellSleepSub">7h 20m</div></div></div><span class="wm-status status-good">Good</span></div>
+        <div class="wellness-metric"><div class="wm-left"><span class="wm-icon">🧘</span><div><div class="wm-name">Stress Level</div><div class="wm-time">Based on today's check-in</div></div></div><span class="wm-status status-warn" id="wellStressBadge">Moderate</span></div>
+        <div class="wellness-metric"><div class="wm-left"><span class="wm-icon">🚶</span><div><div class="wm-name">Activity</div><div class="wm-time">Chair yoga · 20 min walk</div></div></div><span class="wm-status status-good">Active</span></div>
+        <div class="wellness-metric"><div class="wm-left"><span class="wm-icon">🥗</span><div><div class="wm-name">Nutrition</div><div class="wm-time">Personalised meal plan</div></div></div><span class="wm-status status-ok">On track</span></div>
+        <div class="wellness-metric"><div class="wm-left"><span class="wm-icon">💧</span><div><div class="wm-name">Water Intake</div><div class="wm-time" id="wellWater">6 / 8 Glasses Today</div></div></div><span class="wm-status status-ok">75%</span></div>
+        <div class="wellness-metric"><div class="wm-left"><span class="wm-icon">💊</span><div><div class="wm-name">Med Adherence</div><div class="wm-time" id="wellMedAdherence">2/3 taken today</div></div></div><span id="wellMedBadge" class="wm-status status-warn">In Progress</span></div>
+      </div>
+      <ul class="wellness-list">
+        <li onclick="openAppModal('wellnessCheck')"><div class="wi-icon">🧠</div><div class="wi-text"><h4>Daily Wellness Check-ins</h4><p>AI asks "How are you feeling today?" and detects signs of stress, loneliness, or emotional distress.</p></div></li>
+        <li onclick="openAppModal('exerciseRecommendation')"><div class="wi-icon" style="background:var(--sage-light);">🏃</div><div class="wi-text"><h4>Personalised Exercise Plans</h4><p>Chair yoga, walking plans, and breathing exercises tailored to your age, mobility, and health conditions.</p></div></li>
+        <li onclick="openAppModal('nutritionGuidance')"><div class="wi-icon" style="background:var(--coral-light);">🥗</div><div class="wi-text"><h4>Nutrition & Hydration Guidance</h4><p>Age-appropriate meal suggestions and hydration reminders, personalised to your chronic conditions.</p></div></li>
+        <li onclick="openAppModal('stressManagement')"><div class="wi-icon" style="background:#fff6e0;">🧘</div><div class="wi-text"><h4>Stress & Meditation Support</h4><p>Guided breathing, meditation sessions, and relaxation techniques designed for older adults.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HEALTH TRENDS ══ -->
+<section class="features-bg" id="trends">
+  <div class="section-inner">
+    <div class="section-eyebrow">Health Analytics</div>
+    <h2 class="section-title">Long-Term Health Trends</h2>
+    <p class="section-desc">Log vitals regularly to see your health patterns over time — all stored securely in the cloud.</p>
+    <div class="trends-grid">
+      <div class="trend-card" onclick="openAppModal('vitalsHistory')">
+        <div class="trend-card-header"><div class="trend-icon icon-coral">❤️</div><div><div class="trend-title">Heart Rate</div><div class="trend-subtitle">Last 7 readings</div></div></div>
+        <div class="trend-value" id="trendHR">72 bpm</div>
+        <div class="trend-change down" id="trendHRChange">↓ Stable range</div>
+        <svg class="trend-chart" viewBox="0 0 200 60" id="miniChartHR"><polyline points="10,40 40,35 70,45 100,28 130,32 160,25 190,30" fill="none" stroke="var(--coral)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="trend-card" onclick="openAppModal('vitalsHistory')">
+        <div class="trend-card-header"><div class="trend-icon icon-blue">🩸</div><div><div class="trend-title">Blood Pressure</div><div class="trend-subtitle">Systolic / Diastolic</div></div></div>
+        <div class="trend-value" id="trendBP">122/78</div>
+        <div class="trend-change down" id="trendBPChange">↓ Within normal range</div>
+        <svg class="trend-chart" viewBox="0 0 200 60" id="miniChartBP"><polyline points="10,30 40,25 70,35 100,22 130,28 160,20 190,25" fill="none" stroke="var(--sky)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="10,50 40,45 70,52 100,42 130,48 160,40 190,44" fill="none" stroke="var(--sage)" stroke-width="2" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="trend-card" onclick="openAppModal('vitalsHistory')">
+        <div class="trend-card-header"><div class="trend-icon icon-green">😴</div><div><div class="trend-title">Sleep Quality</div><div class="trend-subtitle">Hours per night</div></div></div>
+        <div class="trend-value" id="trendSleep">7h 20m</div>
+        <div class="trend-change down" id="trendSleepChange">↑ Improving trend</div>
+        <svg class="trend-chart" viewBox="0 0 200 60" id="miniChartSleep"><polyline points="10,45 40,35 70,40 100,25 130,30 160,20 190,22" fill="none" stroke="var(--sage)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MEDICATION ADHERENCE ══ -->
+<section class="wellness">
+  <div class="section-inner">
+    <div class="section-eyebrow">Medication Insights</div>
+    <h2 class="section-title">Medication Adherence Analytics</h2>
+    <p class="section-desc">Track your medication compliance over time and keep family informed.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;align-items:start;">
+      <div style="background:var(--warm-white);border-radius:var(--radius);padding:28px;border:1px solid var(--border);">
+        <h4 style="font-size:16px;font-weight:700;margin-bottom:20px;">Today's Compliance</h4>
+        <div id="adherenceWidget">
+          <div style="text-align:center;padding:20px;color:var(--text-muted);font-size:14px;">Sign in to see your medication adherence.</div>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;margin-top:18px;font-size:14px;" onclick="openAppModal('medicineReminders')">Manage Medications</button>
+      </div>
+      <div style="background:var(--warm-white);border-radius:var(--radius);padding:28px;border:1px solid var(--border);">
+        <h4 style="font-size:16px;font-weight:700;margin-bottom:16px;">Adherence Score — Last 7 Days</h4>
+        <div id="adherenceScoreWidget">
+          <div style="text-align:center;padding:20px;color:var(--text-muted);font-size:14px;">Log medications daily to see your 7-day score.</div>
+        </div>
+        <div style="margin-top:16px;padding:14px;background:var(--sky-light);border-radius:var(--radius-sm);font-size:13px;color:var(--sky-dark);">💡 Tip: Mark each dose as taken right after you take it to keep your score accurate.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ AI POWERED INSIGHTS ══ -->
+<section class="features-bg">
+  <div class="section-inner">
+    <div class="section-eyebrow">AI Intelligence · Powered by Groq</div>
+    <h2 class="section-title">AI-Powered Health Insights</h2>
+    <p class="section-desc">Cutting-edge AI analyzes your prescriptions, lab reports, and symptoms to give you clear, actionable health understanding.</p>
+    <div class="features-grid">
+      <div class="feature-card blue" onclick="openAppModal('prescriptionScanner')">
+        <div class="feature-icon icon-blue">📄</div>
+        <div class="feature-title">Prescription Analysis</div>
+        <div class="feature-desc">Upload a photo of any prescription — AI extracts each medicine, explains its purpose, side effects, and adds it to your reminder schedule.</div>
+      </div>
+      <div class="feature-card green" onclick="openAppModal('reportExplainer')">
+        <div class="feature-icon icon-green">🩺</div>
+        <div class="feature-title">Medical Report Insights</div>
+        <div class="feature-desc">Upload blood work, urine tests, or any lab report — AI explains every value in plain language with personalised health recommendations.</div>
+      </div>
+      <div class="feature-card coral" onclick="toggleFloatingChat()">
+        <div class="feature-icon icon-coral">🤖</div>
+        <div class="feature-title">Personal Health Assistant</div>
+        <div class="feature-desc">Your always-on AI health companion — ask anything about your medications, symptoms, diet, or wellness. Available in the chat bubble at the bottom right.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TESTIMONIALS ══ -->
+<section class="testimonials">
+  <div class="section-inner">
+    <div class="section-eyebrow">Real stories</div>
+    <h2 class="section-title">Families who found<br>peace of mind.</h2>
+    <div class="testi-grid" id="testiGrid"></div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2>Give your family the gift of peace of mind.</h2>
+    <p>Join thousands of seniors and families already using SilverCare AI. Free to start, easy to use.</p>
+    <div class="cta-actions">
+      <button onclick="openAppModal('systemLoginGateway')" class="cta-btn-primary">Get Started Free ›</button>
+      <button onclick="toggleFloatingChat()" class="cta-btn-outline">Talk to Assistant</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand"><div class="nav-logo">Silver<span>Care</span> AI</div><p>A complete digital caregiver empowering senior citizens to live healthier, safer, and more independent lives.</p></div>
+      <div class="footer-col"><h4>Product</h4><a href="#features">Features</a><a href="javascript:void(0)" onclick="openAppModal('familyDashboard')">For Families</a><a href="javascript:void(0)">Security</a></div>
+      <div class="footer-col"><h4>Support</h4><a href="javascript:void(0)">Help Centre</a><a href="javascript:void(0)">Contact Us</a><a href="javascript:void(0)">Accessibility</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="javascript:void(0)">About Us</a><a href="javascript:void(0)">Blog</a><a href="javascript:void(0)">Privacy Policy</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="footerYear">2026</span> SilverCare AI. All rights reserved.</span>
+      <span style="font-style:italic;color:rgba(255,255,255,0.5);">"Caring Beyond Distance, Powered by AI." 🚑❤️</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ══ MAIN MODAL ══ -->
+<div class="modal-overlay" id="systemAppOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="systemOverlayTitle">Module</div>
+      <button class="modal-close" onclick="closeAppModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="systemOverlayBody"></div>
+  </div>
+</div>
+
+<!-- ══ FLOATING CHAT ══ -->
+<div class="float-chat-wrapper">
+  <div class="float-chat-panel" id="floatChatPanel">
+    <div class="float-chat-header">
+      <div><h4>🤖 SilverCare AI Assistant</h4><p id="floatChatStatus">Powered by Groq · Always available</p></div>
+      <button class="float-chat-close" onclick="toggleFloatingChat()">✕</button>
+    </div>
+    <div class="float-chat-messages" id="floatChatMessages"></div>
+    <div style="padding:8px 12px;background:white;border-top:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;">
+      <button onclick="sendFloatPreset('What medicines do I need to take today?')" style="background:var(--sky-light);border:none;color:var(--sky-dark);padding:4px 10px;border-radius:12px;font-size:11px;cursor:pointer;font-weight:600;">Medicines today?</button>
+      <button onclick="sendFloatPreset('Explain my blood pressure reading.')" style="background:var(--sky-light);border:none;color:var(--sky-dark);padding:4px 10px;border-radius:12px;font-size:11px;cursor:pointer;font-weight:600;">Blood pressure?</button>
+      <button onclick="sendFloatPreset('Give me a wellness tip for today.')" style="background:var(--sky-light);border:none;color:var(--sky-dark);padding:4px 10px;border-radius:12px;font-size:11px;cursor:pointer;font-weight:600;">Wellness tip</button>
+    </div>
+    <div class="float-chat-input-area">
+      <input type="text" class="float-chat-input" id="floatChatInput" placeholder="Ask me anything about your health…" onkeydown="if(event.key==='Enter')sendFloatChat()" />
+      <button class="float-send-btn" onclick="sendFloatChat()">Send</button>
+    </div>
+  </div>
+  <div style="position:relative;">
+    <button class="float-chat-btn" onclick="toggleFloatingChat()" id="floatChatBtn" title="Open AI Health Assistant">🤖</button>
+    <div class="float-chat-unread" id="floatUnreadBadge" style="display:none;">1</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     FIREBASE MODULE SCRIPT
+════════════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, limit, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCBBsvuZ8MkCFM323rO3NtR2NXDP0lKPWw",
+  authDomain: "silvercare-6aa88.firebaseapp.com",
+  projectId: "silvercare-6aa88",
+  storageBucket: "silvercare-6aa88.firebasestorage.app",
+  messagingSenderId: "804844109521",
+  appId: "1:804844109521:web:a9aba2336dc885c88d0ff0"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const auth = getAuth(fbApp);
+const gProvider = new GoogleAuthProvider();
+window._db = db; window._auth = auth;
+
+// Collection refs
+const userRef = (uid) => doc(db, "users", uid);
+const medsCol = (uid) => collection(db, "users", uid, "medications");
+const chatCol = (uid) => collection(db, "users", uid, "chatLogs");
+const vitalsCol = (uid) => collection(db, "users", uid, "vitalsHistory");
+const menCol = (uid) => collection(db, "users", uid, "menstrualData");
+const alertsCol = (uid) => collection(db, "users", uid, "alerts");
+const appointmentsCol = (uid) => collection(db, "users", uid, "appointments");
+const wellnessCol = (uid) => collection(db, "users", uid, "wellnessLogs");
+const adherenceCol = (uid) => collection(db, "users", uid, "adherenceLogs");
+const sosRef = () => collection(db, "sosLogs");
+const familyCol = () => collection(db, "families");
+
+const DEFAULT_STATE = {
+  sessionRole:"guest", firebaseUid:null,
+  user:{ name:"Guest", dob:"", age:0, gender:"Male", phone:"", email:"", address:"", bloodGroup:"O+", allergies:"None", emergencyContactName:"", emergencyContactPhone:"", emergencyContactEmail:"", emergencyContactAddress:"", role:"Standard Patient", dashboardType:"Standard Dashboard", menopauseStatus:"N/A", lastPeriodDate:"", conceptionTracking:false, familyCode:"", chronicConditions:[], groqApiKey:"" },
+  vitals:{ bloodPressure:"122/78", bloodSugar:"98 mg/dL", heartRate:"72", weight:"74 kg", sleepDuration:"7h 20m", sleepTimeline:"10:45 PM – 6:05 AM", dailyWellness:"Feeling Good", waterGlasses:6, activityMinutes:20 },
+  medications:[
+    {id:1,name:"Metformin",dose:"500mg",time:"8 AM",taken:true,frequency:"Daily",notes:"With food"},
+    {id:2,name:"Lisinopril",dose:"10mg",time:"2 PM",taken:false,frequency:"Daily",notes:""},
+    {id:3,name:"Aspirin",dose:"75mg",time:"8 PM",taken:false,frequency:"Daily",notes:"After dinner"}
+  ],
+  appointments:[], wellnessLogs:[], adherenceLogs:[], vitalsHistory:[], menstrualLogs:[], chatLogs:[], sosLogs:[], alerts:[], familyMembers:[],
+  wellnessCheck:{currentStatus:"Good", stressLevel:"Moderate"},
+  testimonials:[
+    {initials:'PR',name:'Priya Rajan',role:'Daughter, Toronto',quote:"My father lives alone in Pune while we're in Canada. SilverCare AI gives us real-time updates on his medications and wellness. The SOS feature changed everything for us.",bg:'var(--sky)'},
+    {initials:'RK',name:'Ramesh Kumar',role:'Senior user, Delhi',quote:"At 72, I was skeptical about using an app. But it's so easy. My doctor is impressed with how well I track my blood pressure now.",bg:'var(--sage)'},
+    {initials:'AM',name:'Ananya Mehta',role:'Daughter-in-law, Mumbai',quote:"The QR health passport saved my mother-in-law when she was taken to the hospital unconscious. Doctors had her full medical history instantly.",bg:'var(--coral)'}
+  ]
+};
+window.AppState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+// ── LOAD FROM FIRESTORE ──
+async function loadUserFromFirestore(uid) {
+  try {
+    const profileSnap = await getDoc(userRef(uid));
+    if (!profileSnap.exists()) return false;
+    const d = profileSnap.data();
+    window.AppState.firebaseUid = uid;
+    window.AppState.sessionRole = d.role === "Admin" ? "admin" : "patient";
+    window.AppState.user = {
+      name: d.name||"User", dob: d.dob||"", age: d.age||0, gender: d.gender||"Male",
+      phone: d.phone||"", email: d.email||"", address: d.address||"",
+      bloodGroup: d.bloodGroup||"O+", allergies: d.allergies||"None",
+      emergencyContactName: d.emergencyContactName||"",
+      emergencyContactPhone: d.emergencyContactPhone||"",
+      emergencyContactEmail: d.emergencyContactEmail||"",
+      emergencyContactAddress: d.emergencyContactAddress||"",
+      role: d.role||"Standard Patient", dashboardType: d.dashboardType||"Standard Dashboard",
+      menopauseStatus: d.menopauseStatus||"N/A",
+      lastPeriodDate: d.lastPeriodDate||"",
+      conceptionTracking: d.conceptionTracking||false,
+      familyCode: d.familyCode||"",
+      chronicConditions: d.chronicConditions||[],
+      groqApiKey: d.groqApiKey||""
+    };
+    if (d.vitals) window.AppState.vitals = { ...window.AppState.vitals, ...d.vitals };
+    if (d.wellnessCheck) window.AppState.wellnessCheck = { ...window.AppState.wellnessCheck, ...d.wellnessCheck };
+
+    // Medications
+    const medsSnap = await getDocs(medsCol(uid));
+    if (!medsSnap.empty) {
+      window.AppState.medications = [];
+      medsSnap.forEach(m => { const md = m.data(); window.AppState.medications.push({id:m.id,...md}); });
+    }
+
+    // Vitals history (last 14)
+    const vSnap = await getDocs(query(vitalsCol(uid), orderBy("recordedAt","desc"), limit(14)));
+    window.AppState.vitalsHistory = [];
+    vSnap.forEach(v => window.AppState.vitalsHistory.push({id:v.id,...v.data()}));
+    window.AppState.vitalsHistory.reverse();
+
+    // Appointments
+    const aptSnap = await getDocs(query(appointmentsCol(uid), orderBy("date","asc")));
+    window.AppState.appointments = [];
+    aptSnap.forEach(a => window.AppState.appointments.push({id:a.id,...a.data()}));
+
+    // Wellness logs (last 7)
+    const wSnap = await getDocs(query(wellnessCol(uid), orderBy("loggedAt","desc"), limit(7)));
+    window.AppState.wellnessLogs = [];
+    wSnap.forEach(w => window.AppState.wellnessLogs.push({id:w.id,...w.data()}));
+
+    // Adherence logs (last 7)
+    const adhSnap = await getDocs(query(adherenceCol(uid), orderBy("date","desc"), limit(7)));
+    window.AppState.adherenceLogs = [];
+    adhSnap.forEach(a => window.AppState.adherenceLogs.push({id:a.id,...a.data()}));
+
+    // Menstrual logs (last 6)
+    const menSnap = await getDocs(query(menCol(uid), orderBy("savedAt","desc"), limit(6)));
+    window.AppState.menstrualLogs = [];
+    menSnap.forEach(m => window.AppState.menstrualLogs.push({id:m.id,...m.data()}));
+    if (window.AppState.menstrualLogs.length > 0) {
+      const latest = window.AppState.menstrualLogs[0];
+      window.AppState.user.lastPeriodDate = latest.lastPeriodDate||window.AppState.user.lastPeriodDate;
+      window.AppState.user.conceptionTracking = latest.conceptionTracking||window.AppState.user.conceptionTracking;
+    }
+
+    // SOS logs
+    const sosSnap = await getDocs(query(sosRef(), orderBy("timestamp","desc"), limit(10)));
+    window.AppState.sosLogs = [];
+    sosSnap.forEach(s => { const sd = s.data(); if(sd.userId===uid) window.AppState.sosLogs.push({id:s.id,...sd}); });
+
+    // Alerts
+    const alertsSnap = await getDocs(query(alertsCol(uid), orderBy("createdAt","desc"), limit(20)));
+    window.AppState.alerts = [];
+    alertsSnap.forEach(a => window.AppState.alerts.push({id:a.id,...a.data()}));
+
+    // Family members (using familyCode)
+    if (window.AppState.user.familyCode) {
+      const famSnap = await getDocs(query(collection(db, "users"), where("familyCode","==",window.AppState.user.familyCode), limit(10)));
+      window.AppState.familyMembers = [];
+      famSnap.forEach(fm => { const fd = fm.data(); if(fm.id !== uid) window.AppState.familyMembers.push({uid:fm.id,...fd}); });
+    }
+
+    return true;
+  } catch(e) { console.error("Firestore load error:",e); return false; }
+}
+
+// ── SAVE PROFILE ──
+async function saveProfileToFirestore() {
+  const uid = window.AppState.firebaseUid; if(!uid) return;
+  try {
+    await setDoc(userRef(uid), {
+      name: window.AppState.user.name, dob: window.AppState.user.dob, age: window.AppState.user.age,
+      gender: window.AppState.user.gender, phone: window.AppState.user.phone, email: window.AppState.user.email,
+      address: window.AppState.user.address, bloodGroup: window.AppState.user.bloodGroup,
+      allergies: window.AppState.user.allergies,
+      emergencyContactName: window.AppState.user.emergencyContactName,
+      emergencyContactPhone: window.AppState.user.emergencyContactPhone,
+      emergencyContactEmail: window.AppState.user.emergencyContactEmail,
+      emergencyContactAddress: window.AppState.user.emergencyContactAddress,
+      role: window.AppState.user.role, dashboardType: window.AppState.user.dashboardType,
+      menopauseStatus: window.AppState.user.menopauseStatus,
+      lastPeriodDate: window.AppState.user.lastPeriodDate,
+      conceptionTracking: window.AppState.user.conceptionTracking,
+      familyCode: window.AppState.user.familyCode,
+      chronicConditions: window.AppState.user.chronicConditions,
+      groqApiKey: window.AppState.user.groqApiKey||"",
+      vitals: window.AppState.vitals,
+      wellnessCheck: window.AppState.wellnessCheck,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  } catch(e) { console.error("Profile save error:",e); }
+}
+
+// ── SAVE VITALS TO HISTORY ──
+async function saveVitalsToHistory() {
+  const uid = window.AppState.firebaseUid; if(!uid) return;
+  try {
+    const ref = await addDoc(vitalsCol(uid), { ...window.AppState.vitals, recordedAt: serverTimestamp() });
+    window.AppState.vitalsHistory.push({ id:ref.id, ...window.AppState.vitals });
+    if(window.AppState.vitalsHistory.length > 14) window.AppState.vitalsHistory.shift();
+    updateMiniCharts();
+  } catch(e) { console.error("Vitals history error:",e); }
+}
+
+// ── SAVE MEDICATIONS ──
+async function saveMedicationsToFirestore() {
+  const uid = window.AppState.firebaseUid; if(!uid) return;
+  try {
+    const snap = await getDocs(medsCol(uid));
+    for(const d of snap.docs) await deleteDoc(d.ref);
+    for(const m of window.AppState.medications) await addDoc(medsCol(uid),{...m,updatedAt:serverTimestamp()});
+    // Log today's adherence
+    const taken = window.AppState.medications.filter(m=>m.taken).length;
+    const total = window.AppState.medications.length;
+    const today = new Date().toISOString().split("T")[0];
+    await setDoc(doc(db,"users",uid,"adherenceLogs",today),{date:today,taken,total,score:Math.round((taken/total)*100),updatedAt:serverTimestamp()});
+    // Reload adherence
+    const adhSnap = await getDocs(query(adherenceCol(uid),orderBy("date","desc"),limit(7)));
+    window.AppState.adherenceLogs = [];
+    adhSnap.forEach(a=>window.AppState.adherenceLogs.push({id:a.id,...a.data()}));
+  } catch(e) { console.error("Meds save error:",e); }
+}
+
+// ── SAVE APPOINTMENT ──
+async function saveAppointmentToFirestore(apt) {
+  const uid = window.AppState.firebaseUid; if(!uid) return null;
+  try { const ref = await addDoc(appointmentsCol(uid),{...apt,createdAt:serverTimestamp()}); return ref.id; } catch(e){console.error(e);return null;}
+}
+async function deleteAppointmentFromFirestore(aptId) {
+  const uid = window.AppState.firebaseUid; if(!uid) return;
+  try { await deleteDoc(doc(db,"users",uid,"appointments",aptId)); } catch(e){console.error(e);}
+}
+
+// ── SAVE WELLNESS LOG ──
+async function saveWellnessLog(data) {
+  const uid = window.AppState.firebaseUid; if(!uid) return;
+  try { await addDoc(wellnessCol(uid),{...data,loggedAt:serverTimestamp()}); } catch(e){console.error(e);}
+}
+
+// ── SAVE MENSTRUAL ──
+async function saveMenstrualToFirestore(data) {
+  const uid = window.AppState.firebaseUid; if(!uid) return;
+  try { const ref = await addDoc(menCol(uid),{...data,savedAt:serverTimestamp()}); return ref.id; } catch(e){console.error(e);return null;}
+}
+
+// ── SAVE ALERT ──
+async function saveAlertToFirestore(type,message,severity="info") {
+  const uid = window.AppState.firebaseUid; if(!uid) return;
+  try { await addDoc(alertsCol(uid),{type,message,severity,read:false,createdAt:serverTimestamp()}); } catch(e){console.error(e);}
+}
+
+// ── SAVE SOS ──
+async function saveSosToFirestore(patientName,location) {
+  const uid = window.AppState.firebaseUid||"guest";
+  try {
+    const ref = await addDoc(sosRef(),{userId:uid,patientName,location:location||"Location unavailable",timestamp:serverTimestamp(),triage:"Active Dispatch",contactsNotified:[window.AppState.user.emergencyContactPhone],patientData:{bloodGroup:window.AppState.user.bloodGroup,allergies:window.AppState.user.allergies,conditions:window.AppState.user.chronicConditions,medications:window.AppState.medications.map(m=>m.name+' '+m.dose)}});
+    await saveAlertToFirestore("SOS","Emergency SOS activated by "+patientName,"danger");
+    return ref.id;
+  } catch(e){console.error(e);return null;}
+}
+
+// ── CHAT SAVE ──
+async function saveChatMessage(sender,text) {
+  const uid = window.AppState.firebaseUid; if(!uid) return;
+  try { await addDoc(chatCol(uid),{sender,text,timestamp:serverTimestamp()}); } catch(e){console.error(e);}
+}
+
+// ── MASTER SAVE ──
+window.saveStateToLocalPipeline = async function() {
+  if(window.AppState.firebaseUid) await saveProfileToFirestore();
+};
+
+// ── EXPOSE ──
+window._saveVitalsHistory = saveVitalsToHistory;
+window._saveMedsFirestore = saveMedicationsToFirestore;
+window._saveMenFirestore = saveMenstrualToFirestore;
+window._saveSosFirestore = saveSosToFirestore;
+window._saveChatFirestore = saveChatMessage;
+window._saveWellnessLog = saveWellnessLog;
+window._saveAlert = saveAlertToFirestore;
+window._saveAppointment = saveAppointmentToFirestore;
+window._deleteAppointment = deleteAppointmentFromFirestore;
+
+// ── AUTH ──
+window.signInWithGoogle = async function() {
+  try { await signInWithPopup(auth, gProvider); }
+  catch(e) { alert("Sign-in failed: "+e.message); }
+};
+window.terminateSessionOverridePipeline = async function() {
+  if(window.AppState.sessionRole==="admin"){
+    window.AppState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    syncUI(); return;
+  }
+  try { await signOut(auth); window.AppState = JSON.parse(JSON.stringify(DEFAULT_STATE)); syncUI(); }
+  catch(e){console.error(e);}
+};
+
+onAuthStateChanged(auth, async (user) => {
+  const roleEl = document.getElementById("currentActiveSessionRole");
+  if(roleEl) roleEl.innerText = "Loading…";
+  if(user){
+    const exists = await loadUserFromFirestore(user.uid);
+    if(!exists){
+      window.AppState.firebaseUid = user.uid;
+      window.AppState.sessionRole = "patient";
+      window.AppState.user.name = user.displayName||"User";
+      window.AppState.user.email = user.email||"";
+      syncUI(); openAppModal("newUserRegistration");
+    } else { syncUI(); showWelcomeToast(); }
+  } else {
+    window.AppState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    syncUI();
+  }
+});
+
+function showWelcomeToast() {
+  const t = document.createElement("div");
+  t.style.cssText = "position:fixed;top:100px;right:24px;background:var(--sage);color:white;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;z-index:9999;animation:slideDown 0.3s ease;";
+  t.innerHTML = `✅ Welcome back, ${window.AppState.user.name.split(" ")[0]}!`;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+window.addEventListener("DOMContentLoaded",()=>{ if(document.getElementById("currentActiveSessionRole")) document.getElementById("currentActiveSessionRole").innerText="Connecting…"; });
+</script>
+
+<!-- ══════════════════════════════════════════════════
+     MAIN UI SCRIPT
+════════════════════════════════════════════════════ -->
+<script>
+
+// ────────────────────── GROQ AI ──────────────────────
+const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+
+async function callGroq(messages, systemPrompt) {
+  const key = window.AppState?.user?.groqApiKey || "";
+  if(!key){ return "⚠️ Please add your Groq API key in Profile Settings to enable AI responses."; }
+  try {
+    const resp = await fetch(GROQ_API_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [
+          {role:"system",content: systemPrompt || buildSystemPrompt()},
+          ...messages
+        ],
+        max_tokens: 1024, temperature: 0.7
+      })
+    });
+    if(!resp.ok){ const err = await resp.json(); return "AI error: "+(err.error?.message||"Unknown error"); }
+    const data = await resp.json();
+    return data.choices?.[0]?.message?.content || "No response received.";
+  } catch(e){ return "Connection error: "+e.message; }
+}
+
+async function callGroqVision(base64Image, mimeType, prompt) {
+  const key = window.AppState?.user?.groqApiKey || "";
+  if(!key){ return "⚠️ Please add your Groq API key in Profile Settings to enable AI image analysis."; }
+  try {
+    const resp = await fetch(GROQ_API_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+      body: JSON.stringify({
+        model: "meta-llama/llama-4-scout-17b-16e-instruct",
+        messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+mimeType+";base64,"+base64Image}}]}],
+        max_tokens:1024
+      })
+    });
+    if(!resp.ok){ const err = await resp.json(); return "AI error: "+(err.error?.message||"Unknown"); }
+    const data = await resp.json();
+    return data.choices?.[0]?.message?.content || "Could not read the image.";
+  } catch(e){ return "Error: "+e.message; }
+}
+
+function buildSystemPrompt() {
+  const u = window.AppState.user;
+  const meds = (window.AppState.medications||[]).map(m=>`${m.name} ${m.dose} at ${m.time}`).join(", ");
+  const conditions = (u.chronicConditions||[]).join(", ")||"None";
+  return `You are SilverCare AI, a compassionate and knowledgeable healthcare assistant for senior citizens. 
+Patient: ${u.name}, Age: ${u.age}, Gender: ${u.gender}.
+Blood group: ${u.bloodGroup||"Unknown"}, Allergies: ${u.allergies||"None"}.
+Chronic conditions: ${conditions}.
+Current medications: ${meds||"None listed"}.
+Current vitals — BP: ${window.AppState.vitals.bloodPressure}, Sugar: ${window.AppState.vitals.bloodSugar}, HR: ${window.AppState.vitals.heartRate} bpm.
+Guidelines:
+- Always be warm, clear, and use simple language.
+- Never diagnose conditions definitively — always suggest consulting a doctor for serious concerns.
+- Reference the patient's actual medications, conditions and vitals when relevant.
+- Keep responses concise (under 200 words unless asked for detail).
+- For emergencies always recommend calling emergency services.`;
+}
+
+// ────────────────────── FLOATING CHAT ──────────────────────
+window._floatChatHistory = [];
+let floatChatOpen = false;
+
+window.toggleFloatingChat = function() {
+  floatChatOpen = !floatChatOpen;
+  const panel = document.getElementById("floatChatPanel");
+  const badge = document.getElementById("floatUnreadBadge");
+  if(floatChatOpen) {
+    panel.classList.add("open");
+    badge.style.display = "none";
+    if(window._floatChatHistory.length === 0) {
+      const greeting = `Hello ${window.AppState.user.name?.split(" ")[0]||"there"}! 👋 I'm your SilverCare AI assistant. How can I help you today?\n\nYou can ask me about your medications, symptoms, diet, or anything health-related.`;
+      appendFloatMessage("ai", greeting);
+      window._floatChatHistory.push({role:"assistant",content:greeting});
+    }
+  } else {
+    panel.classList.remove("open");
+  }
+};
+
+function appendFloatMessage(sender, text) {
+  const box = document.getElementById("floatChatMessages");
+  if(!box) return;
+  const div = document.createElement("div");
+  div.className = `msg ${sender}`;
+  div.style.maxWidth = "88%";
+  div.style.fontSize = "13px";
+  div.innerText = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+window.sendFloatChat = async function() {
+  const inp = document.getElementById("floatChatInput");
+  if(!inp || !inp.value.trim()) return;
+  const txt = inp.value.trim(); inp.value = "";
+  appendFloatMessage("user", txt);
+  window._floatChatHistory.push({role:"user",content:txt});
+
+  // Typing indicator
+  const typingDiv = document.createElement("div");
+  typingDiv.className = "msg ai typing-indicator"; typingDiv.id = "floatTyping";
+  typingDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  document.getElementById("floatChatMessages").appendChild(typingDiv);
+  document.getElementById("floatChatMessages").scrollTop = 9999;
+
+  const reply = await callGroq(window._floatChatHistory.slice(-10), buildSystemPrompt());
+  typingDiv.remove();
+  appendFloatMessage("ai", reply);
+  window._floatChatHistory.push({role:"assistant",content:reply});
+  if(window._saveChatFirestore) window._saveChatFirestore("user",txt);
+  if(window._saveChatFirestore) window._saveChatFirestore("ai",reply);
+};
+
+window.sendFloatPreset = function(txt) {
+  const inp = document.getElementById("floatChatInput");
+  if(inp){ inp.value = txt; window.sendFloatChat(); }
+};
+
+// Show unread badge after 3 seconds
+setTimeout(()=>{
+  const badge = document.getElementById("floatUnreadBadge");
+  if(badge && !floatChatOpen) badge.style.display = "flex";
+},3000);
+
+// ────────────────────── UTILITY ──────────────────────
+function calcAge(dob) {
+  if(!dob) return 0;
+  const b = new Date(dob); const now = new Date();
+  let age = now.getFullYear()-b.getFullYear();
+  if(now.getMonth()<b.getMonth()||(now.getMonth()===b.getMonth()&&now.getDate()<b.getDate())) age--;
+  return age;
+}
+
+function updateGraphTimelineDates(base) {
+  ["graphDateDay1","graphDateDay10","graphDateDay14","graphDateDay28"].forEach((id,i)=>{
+    const el = document.getElementById(id); if(!el||!base) return;
+    const d = new Date(base); if(isNaN(d.getTime())) return;
+    d.setDate(d.getDate()+[0,9,13,27][i]);
+    el.innerText = d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  });
+  updateMenstrualPhaseInfo(base);
+}
+
+function updateMenstrualPhaseInfo(lastPeriodDate) {
+  const phaseEl = document.getElementById("menstrualPhaseInfo");
+  const fertEl = document.getElementById("fertilityWindowBadge");
+  if(!phaseEl||!lastPeriodDate) return;
+  const start = new Date(lastPeriodDate);
+  const today = new Date();
+  const dayOfCycle = Math.floor((today-start)/(1000*60*60*24))+1;
+  let phase="", phaseColor="", desc="";
+  if(dayOfCycle<=5){phase="🩸 Menstruation";phaseColor="#E91E63";desc="Day "+dayOfCycle+" of your period. Rest well, stay hydrated.";}
+  else if(dayOfCycle<=13){phase="🌱 Follicular Phase";phaseColor="#FF9800";desc="Day "+dayOfCycle+". Energy rising. Good time for new activities.";}
+  else if(dayOfCycle<=16){phase="🥚 Ovulation Window";phaseColor="#4CAF50";desc="Day "+dayOfCycle+". Peak fertility window.";}
+  else if(dayOfCycle<=28){phase="🍂 Luteal Phase";phaseColor="#9C27B0";desc="Day "+dayOfCycle+". Focus on rest and self-care.";}
+  else{phase="📅 Cycle Overdue";phaseColor="#E91E63";desc="Day "+dayOfCycle+". Consider tracking your next period.";}
+  phaseEl.innerHTML = `<span style="color:${phaseColor};font-size:15px;">${phase}</span><br><span style="font-weight:400;color:var(--pink-dark);">${desc}</span>`;
+  if(fertEl){
+    const cycleLen = parseInt(document.getElementById("inlineCycleLength")?.value)||28;
+    const ovDay = cycleLen-14; const fertStart = ovDay-2; const fertEnd = ovDay+2;
+    if(window.AppState.user.conceptionTracking){
+      fertEl.style.display="block";
+      fertEl.innerHTML=`🌸 Fertile Window: Day ${fertStart}–${fertEnd} of your cycle`;
+    } else { fertEl.style.display="none"; }
+  }
+}
+
+// ────────────────────── MINI CHARTS ──────────────────────
+window.updateMiniCharts = function() {
+  const history = window.AppState.vitalsHistory||[];
+  if(history.length < 2) return;
+  function buildMiniPoints(data,minV,maxV){ const n=data.length; const W=200,H=60,pad=10; if(n===0)return""; return data.map((v,i)=>`${pad+(i/(n-1))*(W-pad*2)},${H-pad-((v-minV)/(maxV-minV||1))*(H-pad*2)}`).join(" "); }
+  const hrs = history.map(v=>parseInt(v.heartRate)||72);
+  const bpS = history.map(v=>parseInt((v.bloodPressure||"120/80").split("/")[0])||120);
+  const bpD = history.map(v=>parseInt((v.bloodPressure||"120/80").split("/")[1])||80);
+  const slp = history.map(v=>{ const m=(v.sleepDuration||"7h 0m").match(/(\d+)h\s*(\d+)?m?/); return m?parseFloat(m[1])+(parseFloat(m[2]||0)/60):7; });
+  const setChart=(id,pts,color)=>{ const el=document.getElementById(id); if(el) el.querySelector("polyline").setAttribute("points",pts); };
+  const hrChart = document.getElementById("miniChartHR");
+  if(hrChart) hrChart.querySelector("polyline").setAttribute("points",buildMiniPoints(hrs,50,110));
+  const bpChart = document.getElementById("miniChartBP");
+  if(bpChart){ const polys=bpChart.querySelectorAll("polyline"); polys[0].setAttribute("points",buildMiniPoints(bpS,90,160)); polys[1].setAttribute("points",buildMiniPoints(bpD,60,110)); }
+  const slpChart = document.getElementById("miniChartSleep");
+  if(slpChart) slpChart.querySelector("polyline").setAttribute("points",buildMiniPoints(slp,4,10));
+  // Update display values
+  const latest = history[history.length-1];
+  const tHR = document.getElementById("trendHR"); if(tHR) tHR.innerText=latest.heartRate+" bpm";
+  const tBP = document.getElementById("trendBP"); if(tBP) tBP.innerText=latest.bloodPressure;
+  const tSL = document.getElementById("trendSleep"); if(tSL) tSL.innerText=latest.sleepDuration;
+};
+
+// ────────────────────── ADHERENCE WIDGET ──────────────────────
+function renderAdherenceWidget() {
+  const meds = window.AppState.medications||[];
+  const taken = meds.filter(m=>m.taken).length;
+  const total = meds.length;
+  const pct = total>0?Math.round((taken/total)*100):0;
+  const medEl = document.getElementById("wellMedAdherence");
+  const medBadge = document.getElementById("wellMedBadge");
+  if(medEl) medEl.innerText = `${taken}/${total} taken today`;
+  if(medBadge){ medBadge.innerText = pct===100?"All taken":pct>50?"In Progress":"Attention needed"; medBadge.className="wm-status "+(pct===100?"status-good":pct>50?"status-warn":"status-ok"); }
+  const widget = document.getElementById("adherenceWidget");
+  if(!widget) return;
+  if(total===0){ widget.innerHTML='<div style="text-align:center;padding:16px;color:var(--text-muted);font-size:14px;">No medications added yet.</div>'; return; }
+  let html=`<div style="text-align:center;margin-bottom:16px;"><div style="font-family:'Playfair Display',serif;font-size:42px;font-weight:700;color:${pct===100?'var(--sage)':pct>50?'#f59e0b':'var(--coral)'};">${pct}%</div><div style="font-size:13px;color:var(--text-muted);">Today's adherence</div></div>`;
+  meds.forEach(m=>{
+    html+=`<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><span style="font-size:14px;font-weight:600;">${m.name} ${m.dose}</span><span style="font-size:12px;color:var(--text-muted);">${m.time}</span></div><div style="display:flex;align-items:center;gap:10px;"><div class="adherence-bar-wrap" style="flex:1;"><div class="adherence-bar" style="width:${m.taken?100:0}%;background:${m.taken?'var(--sage)':'var(--coral)'}"></div></div><span class="badge-p ${m.taken?'success':'danger'}">${m.taken?'✓ Taken':'Pending'}</span></div></div>`;
+  });
+  widget.innerHTML = html;
+
+  // 7-day adherence score
+  const scoreWidget = document.getElementById("adherenceScoreWidget");
+  if(scoreWidget && window.AppState.adherenceLogs.length > 0) {
+    const logs = [...window.AppState.adherenceLogs].reverse().slice(-7);
+    const avg = Math.round(logs.reduce((a,l)=>a+(l.score||0),0)/logs.length);
+    let bars = logs.map(l=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:28px;height:${Math.max(4,Math.round((l.score||0)*0.6))}px;background:${l.score>=80?'var(--sage)':l.score>=50?'#f59e0b':'var(--coral)'};border-radius:3px;"></div><div style="font-size:10px;color:var(--text-muted);">${(l.date||"").slice(5)}</div></div>`).join("");
+    scoreWidget.innerHTML = `<div style="text-align:center;margin-bottom:12px;"><div style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:${avg>=80?'var(--sage)':avg>=50?'#f59e0b':'var(--coral)'};">${avg}%</div><div style="font-size:13px;color:var(--text-muted);">7-day average</div></div><div style="display:flex;gap:6px;align-items:flex-end;justify-content:center;height:60px;">${bars}</div>`;
+  }
+}
+
+// ────────────────────── MENSTRUAL LOGS ──────────────────────
+function renderMenstrualLogs() {
+  const container = document.getElementById("menstrualLogsContainer");
+  if(!container) return;
+  const logs = window.AppState.menstrualLogs||[];
+  if(logs.length===0){ container.innerHTML='<div style="color:var(--text-muted);font-size:13px;">No logs yet — save your first cycle entry above.</div>'; return; }
+  container.innerHTML = logs.slice(0,5).map(l=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><div><div style="font-weight:600;font-size:13px;">Period started: ${l.lastPeriodDate}</div><div style="font-size:12px;color:var(--text-muted);">Symptoms: ${l.symptoms||"None"} · Cycle: ${l.cycleLength||28} days</div></div><span class="badge-p info">${l.conceptionTracking?'Fertility on':'Tracking'}</span></div>`).join("");
+}
+
+// ────────────────────── SYNC UI ──────────────────────
+window.syncUI = function syncStateToUIRenderPipeline() {
+  if(!window.AppState||!window.AppState.user) return;
+  const u = window.AppState.user;
+  const firstName = (u.name||"there").split(" ")[0];
+
+  // Nav
+  const navBadge = document.getElementById("navUserBadge");
+  if(navBadge){ if(window.AppState.sessionRole==="admin") navBadge.innerText="Console: Admin"; else if(window.AppState.sessionRole==="patient") navBadge.innerText=`👤 ${u.name}`; else navBadge.innerText="Sign In / Register"; }
+
+  // Hero
+  const greet = document.getElementById("heroGreetingName"); if(greet) greet.innerText=`Good morning, ${firstName}! 👋`;
+  const heroBP=document.getElementById("heroBP"); if(heroBP) heroBP.innerText=window.AppState.vitals.bloodPressure;
+  const heroBS=document.getElementById("heroBS"); if(heroBS) heroBS.innerText=window.AppState.vitals.bloodSugar;
+  const heroSL=document.getElementById("heroSleep"); if(heroSL) heroSL.innerText=window.AppState.vitals.sleepDuration;
+  const heroHR=document.getElementById("heroHR"); if(heroHR) heroHR.innerText=window.AppState.vitals.heartRate;
+  const wellN=document.getElementById("wellName"); if(wellN) wellN.innerText=`${firstName}, ${u.age}`;
+  const wellSS=document.getElementById("wellSleepSub"); if(wellSS) wellSS.innerText=`${window.AppState.vitals.sleepDuration} · ${window.AppState.vitals.sleepTimeline}`;
+  const wellWater=document.getElementById("wellWater"); if(wellWater) wellWater.innerText=`${window.AppState.vitals.waterGlasses||6} / 8 Glasses Today`;
+  const wellStress=document.getElementById("wellStressBadge"); if(wellStress) wellStress.innerText=window.AppState.wellnessCheck.stressLevel||"Moderate";
+
+  // Hero meds
+  const medContainer=document.getElementById("heroMedContainer");
+  if(medContainer){ medContainer.innerHTML=""; const colors=["#6BAF8D","#3B82C4","#E8725A"]; (window.AppState.medications||[]).slice(0,3).forEach((m,i)=>{ const div=document.createElement("div"); div.className="med-pill"; div.innerHTML=`<span class="med-dot" style="background:${colors[i%colors.length]}"></span> ${m.name} — ${m.time} ${m.taken?"✓":""}`; medContainer.appendChild(div); }); }
+
+  // Trend cards
+  const tHR=document.getElementById("trendHR"); if(tHR) tHR.innerText=window.AppState.vitals.heartRate+" bpm";
+  const tBP=document.getElementById("trendBP"); if(tBP) tBP.innerText=window.AppState.vitals.bloodPressure;
+  const tSL=document.getElementById("trendSleep"); if(tSL) tSL.innerText=window.AppState.vitals.sleepDuration;
+
+  // Testimonials
+  const tGrid=document.getElementById("testiGrid");
+  if(tGrid){ tGrid.innerHTML=""; (window.AppState.testimonials||[]).forEach(t=>{ const card=document.createElement("div"); card.className="testi-card"; card.innerHTML=`<div class="testi-stars">★★★★★</div><div class="testi-quote">"${t.quote}"</div><div class="testi-author"><div class="testi-avatar" style="background:${t.bg};">${t.initials}</div><div><div class="testi-name">${t.name}</div><div class="testi-role">${t.role}</div></div></div>`; tGrid.appendChild(card); }); }
+
+  // Footer year
+  const fy=document.getElementById("footerYear"); if(fy) fy.innerText=new Date().getFullYear();
+
+  // Status bar
+  const bar=document.getElementById("systemSessionBar");
+  const roleText=document.getElementById("currentActiveSessionRole");
+  const actionWrap=document.getElementById("sessionActionWrapper");
+  const menPanel=document.getElementById("integratedMenstrualWorkspacePanel");
+  if(menPanel) menPanel.style.display="none";
+
+  if(window.AppState.sessionRole==="admin"){
+    bar.className="status-role-bar admin-theme";
+    roleText.innerText="System Administrator (Admin Mode)";
+    actionWrap.style.display="flex";
+  } else if(window.AppState.sessionRole==="patient"){
+    bar.className="status-role-bar";
+    roleText.innerText=`✅ ${u.name} (Age: ${u.age}) — ${u.dashboardType}`;
+    actionWrap.style.display="flex";
+    if(u.gender==="Female"&&u.age>10&&u.age<55){
+      menPanel.style.display="block";
+      const lpInp=document.getElementById("inlineMensLastPeriodDateInp"); if(lpInp&&u.lastPeriodDate) lpInp.value=u.lastPeriodDate;
+      const ctInp=document.getElementById("inlineMensConceptionToggleInp"); if(ctInp) ctInp.checked=u.conceptionTracking;
+      if(u.lastPeriodDate) updateGraphTimelineDates(u.lastPeriodDate);
+      renderMenstrualLogs();
+    }
+  } else {
+    bar.className="status-role-bar";
+    roleText.innerText="Guest — Sign in to access your personal health dashboard";
+    actionWrap.style.display="none";
+  }
+
+  renderAdherenceWidget();
+  updateMiniCharts();
+  checkMedicationAlerts();
+};
+
+function checkMedicationAlerts() {
+  if(window.AppState.sessionRole!=="patient") return;
+  const now = new Date(); const hour = now.getHours();
+  window.AppState.medications.forEach(m=>{
+    if(!m.taken){
+      const timeMatch = m.time.match(/(\d+)\s*(AM|PM)/i);
+      if(timeMatch){ let mh=parseInt(timeMatch[1]); if(timeMatch[2].toUpperCase()==="PM"&&mh<12) mh+=12; if(mh<hour&&hour-mh>=1){ if(window._saveAlert) window._saveAlert("missed_medication",`${m.name} (${m.dose}) was due at ${m.time} and has not been taken.`,"warn"); } }
+    }
+  });
+}
+
+// ────────────────────── AUTH ──────────────────────
+function switchAuthGatewayTab(role) {
+  const patBtn=document.getElementById("tabBtnPatient"),admBtn=document.getElementById("tabBtnAdmin");
+  const patForm=document.getElementById("formAreaPatient"),admForm=document.getElementById("formAreaAdmin");
+  if(role==="admin"){ admBtn.classList.add("active"); patBtn.classList.remove("active"); admForm.style.display="block"; patForm.style.display="none"; }
+  else { patBtn.classList.add("active"); admBtn.classList.remove("active"); patForm.style.display="block"; admForm.style.display="none"; }
+}
+
+function handleAdminLogin(event) {
+  event.preventDefault();
+  const id=document.getElementById("adminTargetId").value.trim();
+  const pwd=document.getElementById("adminCipherKey").value.trim();
+  if(id==="admin"&&pwd==="admin123"){ window.AppState.sessionRole="admin"; window.syncUI(); closeAppModal(); openAppModal("adminDashboardTerminal"); }
+  else alert("Invalid credentials.");
+}
+
+async function handleNewUserRegistration(event) {
+  event.preventDefault();
+  const uid = window.AppState.firebaseUid;
+  if(!uid){ alert("Auth error."); return; }
+  window.AppState.user.dob = document.getElementById("regDob").value;
+  window.AppState.user.gender = document.getElementById("regGender").value;
+  window.AppState.user.phone = document.getElementById("regPhone").value.trim();
+  window.AppState.user.address = document.getElementById("regAddress").value.trim();
+  window.AppState.user.bloodGroup = document.getElementById("regBloodGroup").value;
+  window.AppState.user.allergies = document.getElementById("regAllergies").value.trim()||"None";
+  window.AppState.user.emergencyContactName = document.getElementById("regEmergName").value.trim();
+  window.AppState.user.emergencyContactPhone = document.getElementById("regEmergPhone").value.trim();
+  window.AppState.user.emergencyContactEmail = document.getElementById("regEmergEmail").value.trim();
+  window.AppState.user.emergencyContactAddress = document.getElementById("regEmergAddress").value.trim();
+  window.AppState.user.age = calcAge(window.AppState.user.dob);
+  window.AppState.user.role = window.AppState.user.age>=60?"Senior Citizen":"Standard Patient";
+  window.AppState.user.dashboardType = window.AppState.user.age>=60?"Senior Citizen Dashboard":"Standard Dashboard";
+  const menEl = document.getElementById("regMenopause");
+  if(menEl) window.AppState.user.menopauseStatus = menEl.value;
+  // Generate unique family code
+  window.AppState.user.familyCode = document.getElementById("regFamilyCode")?.value.trim() || ("FAM"+uid.slice(0,6).toUpperCase());
+  window.AppState.user.chronicConditions = Array.from(document.querySelectorAll("input[name='chronicCondition']:checked")).map(cb=>cb.value);
+  window.AppState.user.groqApiKey = document.getElementById("regGroqKey")?.value.trim()||"";
+  window.AppState.medications = [{id:"m1",name:"Metformin",dose:"500mg",time:"8 AM",taken:false,frequency:"Daily",notes:"With food"},{id:"m2",name:"Lisinopril",dose:"10mg",time:"2 PM",taken:false,frequency:"Daily",notes:""}];
+  await window.saveStateToLocalPipeline();
+  if(window._saveMedsFirestore) await window._saveMedsFirestore();
+  closeAppModal(); window.syncUI();
+  alert(`Welcome to SilverCare AI, ${window.AppState.user.name}! Your profile is ready.`);
+}
+
+function evaluateAgeClassificationFromDob(dobVal) {
+  const age = calcAge(dobVal);
+  const notice = document.getElementById("ageClassificationNotice");
+  if(notice) notice.innerText = age>=60?`✅ Senior Citizen Dashboard (Age: ${age})`:`Standard Dashboard (Age: ${age})`;
+  const gender = document.getElementById("regGender")?.value;
+  const mod = document.getElementById("womenHealthModule");
+  if(mod) mod.style.display = (gender==="Female"&&age>=40&&age<=60)?"block":"none";
+}
+
+function evaluateGenderOptionsFromReg(g) {
+  const age = calcAge(document.getElementById("regDob")?.value||"");
+  const mod = document.getElementById("womenHealthModule");
+  if(mod) mod.style.display = (g==="Female"&&age>=40&&age<=60)?"block":"none";
+}
+
+// ────────────────────── MENSTRUAL ──────────────────────
+async function handleInlineMenstrualStateSave(event) {
+  event.preventDefault();
+  const lastPeriodDate = document.getElementById("inlineMensLastPeriodDateInp").value;
+  const conceptionTracking = document.getElementById("inlineMensConceptionToggleInp").checked;
+  const cycleLength = parseInt(document.getElementById("inlineCycleLength").value)||28;
+  const symptoms = document.getElementById("inlineMensSymptomsInp").value;
+  window.AppState.user.lastPeriodDate = lastPeriodDate;
+  window.AppState.user.conceptionTracking = conceptionTracking;
+  const logData = {lastPeriodDate, conceptionTracking, cycleLength, symptoms};
+  if(window._saveMenFirestore) await window._saveMenFirestore(logData);
+  window.AppState.menstrualLogs.unshift({...logData});
+  await window.saveStateToLocalPipeline();
+  renderMenstrualLogs();
+  updateGraphTimelineDates(lastPeriodDate);
+  alert("🌸 Cycle data saved successfully!");
+}
+
+// ────────────────────── VITALS ──────────────────────
+async function saveVitalsAction() {
+  window.AppState.vitals.bloodPressure = document.getElementById("logBP")?.value.trim()||window.AppState.vitals.bloodPressure;
+  window.AppState.vitals.bloodSugar = document.getElementById("logBS")?.value.trim()||window.AppState.vitals.bloodSugar;
+  window.AppState.vitals.heartRate = document.getElementById("logHR")?.value.trim()||window.AppState.vitals.heartRate;
+  window.AppState.vitals.weight = document.getElementById("logWeight")?.value.trim()||window.AppState.vitals.weight;
+  window.AppState.vitals.sleepDuration = document.getElementById("logSleep")?.value.trim()||window.AppState.vitals.sleepDuration;
+  window.AppState.vitals.waterGlasses = parseInt(document.getElementById("logWater")?.value)||window.AppState.vitals.waterGlasses;
+  await window.saveStateToLocalPipeline();
+  if(window._saveVitalsHistory) await window._saveVitalsHistory();
+  window.syncUI(); closeAppModal();
+  alert("✅ Vitals saved and added to your health trend history!");
+}
+
+// ────────────────────── PROFILE ──────────────────────
+async function saveProfileChanges() {
+  const u = window.AppState.user;
+  u.name = document.getElementById("editName")?.value.trim() || u.name;
+  u.dob = document.getElementById("editDob")?.value || u.dob;
+  u.gender = document.getElementById("editGender")?.value || u.gender;
+  u.phone = document.getElementById("editPhone")?.value.trim() || u.phone;
+  u.address = document.getElementById("editAddress")?.value.trim() || u.address;
+  u.bloodGroup = document.getElementById("editBloodGroup")?.value || u.bloodGroup;
+  u.allergies = document.getElementById("editAllergies")?.value.trim() || u.allergies;
+  u.emergencyContactName = document.getElementById("editEmergName")?.value.trim() || u.emergencyContactName;
+  u.emergencyContactPhone = document.getElementById("editEmergPhone")?.value.trim() || u.emergencyContactPhone;
+  u.emergencyContactRelation = document.getElementById("editEmergRelation")?.value.trim() || u.emergencyContactRelation;
+  
+  if(u.gender === 'Female') {
+    const meno = document.getElementById("editMenopause");
+    if(meno) u.menopauseStatus = meno.value;
+  }
+  
+  if(u.dob) {
+    const today = new Date();
+    const birthDate = new Date(u.dob);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if(m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+    u.age = age;
+    u.dashboardType = (age >= 60 ? 'senior' : age >= 45 ? 'adult' : 'caregiver');
+  }
+  
+  await window.saveStateToLocalPipeline();
+  if(window._saveUserProfileFirestore) await window._saveUserProfileFirestore(u);
+  window.syncUI();
+  alert("✅ Profile saved successfully! Your health passport QR code is updated.");
+  closeAppModal();
+}
+
+// ────────────────────── MEDICATIONS ──────────────────────
+function renderModalMedicationEntries() {
+  const box = document.getElementById("modalMedList"); if(!box) return;
+  box.innerHTML="";
+  (window.AppState.medications||[]).forEach(m=>{
+    const card = document.createElement("div"); card.className="list-item-card";
+    card.innerHTML=`<div><strong>${m.name} (${m.dose})</strong><div style="font-size:12px;color:var(--text-muted);">Daily at ${m.time} · ${m.frequency||"Daily"} ${m.notes?'· '+m.notes:''}</div></div><div style="display:flex;gap:8px;align-items:center;"><button class="badge-p ${m.taken?'success':'danger'}" style="border:none;cursor:pointer;" onclick="toggleMedTaken('${m.id}')">${m.taken?"✓ Taken":"○ Mark Taken"}</button><button style="background:none;border:none;color:var(--coral);font-size:18px;cursor:pointer;line-height:1;" onclick="deleteMed('${m.id}')">&times;</button></div>`;
+    box.appendChild(card);
+  });
+}
+
+async function handleMedicationAdd() {
+  const name=document.getElementById("newMedName")?.value.trim();
+  const dose=document.getElementById("newMedDose")?.value.trim();
+  const time=document.getElementById("newMedTime")?.value.trim();
+  const freq=document.getElementById("newMedFreq")?.value;
+  const notes=document.getElementById("newMedNotes")?.value.trim();
+  if(!name||!time){ alert("Please enter at least a name and time."); return; }
+  const med = {id:"m"+Date.now(),name,dose:dose||"As directed",time,frequency:freq||"Daily",notes:notes||"",taken:false};
+  window.AppState.medications.push(med);
+  if(window._saveMedsFirestore) await window._saveMedsFirestore();
+  await window.saveStateToLocalPipeline(); window.syncUI(); renderModalMedicationEntries();
+  document.getElementById("newMedName").value=""; document.getElementById("newMedDose").value=""; document.getElementById("newMedTime").value="";
+}
+
+async function toggleMedTaken(id) {
+  const m = window.AppState.medications.find(x=>x.id==id);
+  if(m){ m.taken=!m.taken; if(window._saveMedsFirestore) await window._saveMedsFirestore(); await window.saveStateToLocalPipeline(); window.syncUI(); renderModalMedicationEntries(); renderAdherenceWidget(); }
+}
+
+async function deleteMed(id) {
+  window.AppState.medications = window.AppState.medications.filter(m=>m.id!=id);
+  if(window._saveMedsFirestore) await window._saveMedsFirestore();
+  await window.saveStateToLocalPipeline(); window.syncUI(); renderModalMedicationEntries();
+}
+
+// ────────────────────── APPOINTMENTS ──────────────────────
+function renderAppointmentsList() {
+  const box = document.getElementById("aptListContainer"); if(!box) return;
+  const apts = window.AppState.appointments||[];
+  if(apts.length===0){ box.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:14px;">No appointments scheduled. Add one above.</div>'; return; }
+  box.innerHTML = apts.map(a=>`<div class="list-item-card"><div><div style="font-weight:700;font-size:15px;">${a.doctorName}${a.specialization?' · '+a.specialization:''}</div><div style="font-size:13px;color:var(--text-muted);">${a.date} at ${a.time}${a.location?' · '+a.location:''}</div>${a.notes?`<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${a.notes}</div>`:''}</div><button class="badge-p danger" style="border:none;cursor:pointer;" onclick="deleteApt('${a.id}')">Delete</button></div>`).join("");
+}
+
+async function addAppointment() {
+  const docName=document.getElementById("newDocName")?.value.trim();
+  const spec=document.getElementById("newDocSpec")?.value.trim();
+  const date=document.getElementById("newDocDate")?.value;
+  const time=document.getElementById("newDocTime")?.value;
+  const loc=document.getElementById("newDocLocation")?.value.trim();
+  const notes=document.getElementById("newDocNotes")?.value.trim();
+  if(!docName||!date||!time){ alert("Fill in doctor name, date, and time."); return; }
+  const apt = {doctorName:docName,specialization:spec||"",date,time,location:loc||"",notes:notes||""};
+  const id = window._saveAppointment ? await window._saveAppointment(apt) : "apt"+Date.now();
+  window.AppState.appointments.push({id,...apt});
+  renderAppointmentsList();
+  ["newDocName","newDocSpec","newDocDate","newDocTime","newDocLocation","newDocNotes"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; });
+}
+
+async function deleteApt(id) {
+  if(window._deleteAppointment) await window._deleteAppointment(id);
+  window.AppState.appointments = window.AppState.appointments.filter(a=>a.id!==id);
+  renderAppointmentsList();
+}
+
+// ────────────────────── SOS ──────────────────────
+async function simulateSosTriggerDeployment() {
+  const logBox = document.getElementById("sosLogTerminal"); if(!logBox) return;
+  logBox.innerText="[EMERGENCY OVERRIDE TRIGGERED]\n";
+  const lines=[
+    "▸ Acquiring GPS coordinates…",
+    `▸ Loading medical profile: [ ${window.AppState.user.name} | Blood: ${window.AppState.user.bloodGroup||"O+"} | Allergies: ${window.AppState.user.allergies||"None"} ]`,
+    `▸ Emergency contacts: ${window.AppState.user.emergencyContactName} (${window.AppState.user.emergencyContactPhone})`,
+    "▸ Encrypting data payload and initiating broadcast…",
+    `\n✅ [BROADCAST COMPLETE]\n📲 Family notified: ${window.AppState.user.emergencyContactName||"Not set"}\n🚑 Emergency Medical Services: DISPATCHED\n📍 Location: Sent to emergency contacts\n🏥 Nearest Hospital: City Central General (0.8 km)`
+  ];
+  const delays=[400,900,1400,1900,2600];
+  lines.forEach((line,i)=>setTimeout(async()=>{
+    logBox.innerText+=line+"\n";
+    if(i===lines.length-1){
+      const id=window._saveSosFirestore?await window._saveSosFirestore(window.AppState.user.name,"GPS active"):null;
+      window.AppState.sosLogs.unshift({id:id||"sos"+Date.now(),timestamp:new Date().toLocaleString(),patientName:window.AppState.user.name});
+      await window.saveStateToLocalPipeline();
+    }
+  },delays[i]));
+}
+
+// ────────────────────── CARE MAP ──────────────────────
+const FACILITIES_DB = [
+  {id:"h1",type:"hospital",name:"City Central General Hospital",dist:"0.8 km",eta:"4 mins",top:"25%",left:"62%"},
+  {id:"h2",type:"hospital",name:"Metro Emergency Health Center",dist:"1.4 km",eta:"7 mins",top:"68%",left:"22%"},
+  {id:"p1",type:"pharmacy",name:"Apollo Wellness Pharmacy",dist:"0.3 km",eta:"2 mins",top:"38%",left:"38%"},
+  {id:"p2",type:"pharmacy",name:"MedPlus 24/7 Senior Dispensary",dist:"0.9 km",eta:"5 mins",top:"72%",left:"68%"},
+  {id:"c1",type:"clinic",name:"SilverCare Community Clinic",dist:"0.5 km",eta:"3 mins",top:"45%",left:"55%"}
+];
+
+function generateDynamicMapLayer(filterQuery) {
+  const mapContainer = document.getElementById("liveAppMapRenderView"); if(!mapContainer) return;
+  mapContainer.querySelectorAll(".map-marker-pin").forEach(p=>p.remove());
+  const clean = (filterQuery||"").toLowerCase().trim();
+  const typeColors = {hospital:"var(--coral)",pharmacy:"var(--sky)",clinic:"var(--sage)"};
+  FACILITIES_DB.forEach(fac=>{
+    if(clean&&!fac.name.toLowerCase().includes(clean)&&!fac.type.toLowerCase().includes(clean)) return;
+    const pin = document.createElement("div"); pin.className="map-marker-pin"; pin.style.top=fac.top; pin.style.left=fac.left;
+    pin.innerHTML=`<div class="pin-bubble">${fac.name} (${fac.dist})</div><div class="pin-dot" style="background:${typeColors[fac.type]||'var(--sky)'};"></div>`;
+    pin.onclick=()=>{ alert(`🗺️ Routing to: ${fac.name}\nDistance: ${fac.dist} | ETA: ${fac.eta}`); };
+    mapContainer.appendChild(pin);
+  });
+}
+
+// ────────────────────── WELLNESS CHECK ──────────────────────
+async function saveWellnessCheck() {
+  const status=document.getElementById("wellnessStatus")?.value||"Good";
+  const stress=document.getElementById("stressLevel")?.value||"Moderate";
+  const sleep=document.getElementById("sleepHours")?.value||"7";
+  const water=document.getElementById("waterIntake")?.value||"6";
+  const activities=document.getElementById("todayActivities")?.value.trim()||"";
+  const mood=document.getElementById("moodRating")?.value||"Good";
+  window.AppState.wellnessCheck = {currentStatus:status,stressLevel:stress};
+  window.AppState.vitals.sleepDuration = sleep+"h";
+  window.AppState.vitals.waterGlasses = parseInt(water);
+  const logData = {status,stress,sleep,water,activities,mood,date:new Date().toISOString().split("T")[0]};
+  if(window._saveWellnessLog) await window._saveWellnessLog(logData);
+  window.AppState.wellnessLogs.unshift(logData);
+  await window.saveStateToLocalPipeline(); window.syncUI(); closeAppModal();
+  alert("✅ Wellness check saved!");
+}
+
+// ────────────────────── PRESCRIPTION SCANNER ──────────────────────
+function setupUploadZone(zoneId, inputId, previewId, resultId, prompt) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  if(!zone||!input) return;
+  zone.onclick = ()=>input.click();
+  input.onchange = async (e)=>{
+    const file = e.target.files[0]; if(!file) return;
+    const preview = document.getElementById(previewId);
+    const resultBox = document.getElementById(resultId);
+    if(preview&&file.type.startsWith("image/")){
+      const reader = new FileReader();
+      reader.onload = ev => { preview.innerHTML=`<img src="${ev.target.result}" style="max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--border);">`; };
+      reader.readAsDataURL(file);
+    }
+    if(resultBox) resultBox.innerHTML=`<div style="text-align:center;padding:20px;"><div class="spinner"></div><p style="color:var(--text-muted);font-size:14px;">AI is analyzing your ${file.name.includes("report")?"report":"prescription"}…</p></div>`;
+    const reader2 = new FileReader();
+    reader2.onload = async (ev)=>{
+      const b64 = ev.target.result.split(",")[1];
+      const result = await callGroqVision(b64, file.type, prompt);
+      if(resultBox) resultBox.innerHTML=`<div class="ai-result-box"><h4>🤖 AI Analysis</h4>${result.replace(/\n/g,"<br>")}</div>`;
+      // Auto-add extracted medicines to reminders
+      if(prompt.includes("prescription")){
+        const medLines = result.match(/\d+\.\s+([^\n]+)/g)||[];
+        medLines.slice(0,5).forEach(async (line,i)=>{
+          const med={id:"rx"+Date.now()+i,name:line.replace(/^\d+\.\s*/,"").split(" ")[0]||"Extracted Med",dose:"As prescribed",time:"8 AM",frequency:"Daily",notes:"Extracted from prescription",taken:false};
+          window.AppState.medications.push(med);
+        });
+        if(medLines.length>0&&window._saveMedsFirestore){ await window._saveMedsFirestore(); window.syncUI(); }
+      }
+    };
+    reader2.readAsDataURL(file);
+  };
+  zone.ondragover = (e)=>{e.preventDefault();zone.classList.add("drag-over");};
+  zone.ondragleave = ()=>zone.classList.remove("drag-over");
+  zone.ondrop = (e)=>{ e.preventDefault(); zone.classList.remove("drag-over"); const dt=new DataTransfer(); dt.items.add(e.dataTransfer.files[0]); input.files=dt.files; input.dispatchEvent(new Event("change")); };
+}
+
+// ────────────────────── SYMPTOM GUIDANCE ──────────────────────
+async function analyzeSymptoms() {
+  const symptoms = document.getElementById("symptomInput")?.value.trim();
+  const duration = document.getElementById("symptomDuration")?.value;
+  const severity = document.getElementById("symptomSeverity")?.value;
+  if(!symptoms){ alert("Please describe your symptoms."); return; }
+  const resultBox = document.getElementById("symptomResult");
+  if(resultBox) resultBox.innerHTML=`<div style="text-align:center;padding:20px;"><div class="spinner"></div><p style="color:var(--text-muted);font-size:14px;">Analyzing symptoms…</p></div>`;
+  const prompt = `Patient describes: "${symptoms}" for ${duration||"unknown duration"} with ${severity||"moderate"} severity. Patient conditions: ${(window.AppState.user.chronicConditions||[]).join(", ")||"None"}. Provide: 1) Possible causes, 2) Recommended actions, 3) When to seek emergency care, 4) Specialist recommendation. Keep it concise and clear.`;
+  const result = await callGroq([{role:"user",content:prompt}], buildSystemPrompt());
+  if(resultBox) resultBox.innerHTML=`<div class="ai-result-box"><h4>🩺 Symptom Analysis</h4>${result.replace(/\n/g,"<br>")}</div>`;
+}
+
+// ────────────────────── REPORT EXPLAINER ──────────────────────
+async function analyzeTextReport() {
+  const reportText = document.getElementById("reportTextInput")?.value.trim();
+  const resultBox = document.getElementById("reportResult");
+  if(!reportText){ alert("Please paste your report values."); return; }
+  if(resultBox) resultBox.innerHTML=`<div style="text-align:center;padding:20px;"><div class="spinner"></div><p style="color:var(--text-muted);font-size:14px;">AI is reading your report…</p></div>`;
+  const prompt = `Medical report data: "${reportText}". Explain each value in simple language: what it measures, whether it's in normal range, and what it means for this patient (Age: ${window.AppState.user.age}, Conditions: ${(window.AppState.user.chronicConditions||[]).join(", ")||"None"}). Format clearly with sections.Along side give patient a tetative diagnosis and recommended next steps.`;
+  const result = await callGroq([{role:"user",content:prompt}], buildSystemPrompt());
+  if(resultBox) resultBox.innerHTML=`<div class="ai-result-box"><h4>🩺 Report Explanation</h4>${result.replace(/\n/g,"<br>")}</div>`;
+}
+
+// ────────────────────── CHRONIC MONITOR ──────────────────────
+function renderChronicMonitor() {
+  const conditions = window.AppState.user.chronicConditions||[];
+  if(conditions.length===0) return `<p style="color:var(--text-muted);font-size:14px;">No chronic conditions recorded. Update your profile to add conditions.</p>`;
+  const history = window.AppState.vitalsHistory||[];
+  let html = `<div class="groq-badge">🤖 AI-Monitored Conditions</div>`;
+  conditions.forEach(cond=>{
+    let relevantData="";
+    if(cond==="Diabetes"||cond==="Hypertension"){
+      if(history.length>0){
+        const vals = cond==="Diabetes" ? history.map(v=>v.bloodSugar||"—") : history.map(v=>v.bloodPressure||"—");
+        relevantData=`<div style="margin-top:10px;font-size:12px;color:var(--text-muted);">Last ${Math.min(5,vals.length)} readings: ${vals.slice(-5).join(" → ")}</div>`;
+      }
+    }
+    html+=`<div class="family-member-card" style="margin-bottom:12px;"><h4>${cond}</h4><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;color:var(--text-muted);">Actively monitored via daily vitals</span><span class="badge-p success">Stable</span></div>${relevantData}<button onclick="askAboutCondition('${cond}')" style="margin-top:10px;background:var(--sky-light);border:1px solid rgba(59,130,196,0.2);color:var(--sky-dark);padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:600;">🤖 Ask AI About ${cond}</button></div>`;
+  });
+  // Vitals history table
+  if(history.length>0){
+    html+=`<h4 style="margin:16px 0 10px;">Vitals Log History</h4><div style="overflow-x:auto;"><table class="vitals-log-table"><thead><tr><th>Date</th><th>BP</th><th>Sugar</th><th>HR</th><th>Weight</th><th>Sleep</th></tr></thead><tbody>`;
+    [...history].reverse().slice(0,7).forEach(v=>{
+      const date=v.recordedAt?.toDate?v.recordedAt.toDate().toLocaleDateString():new Date().toLocaleDateString();
+      html+=`<tr><td>${date}</td><td>${v.bloodPressure||"—"}</td><td>${v.bloodSugar||"—"}</td><td>${v.heartRate||"—"}</td><td>${v.weight||"—"}</td><td>${v.sleepDuration||"—"}</td></tr>`;
+    });
+    html+=`</tbody></table></div>`;
+  }
+  return html;
+}
+
+async function askAboutCondition(condition) {
+  const prompt = `Give me specific tips for managing ${condition} based on my profile. Include diet, exercise, medication adherence, and warning signs to watch for. Keep it practical and encouraging.`;
+  const resultEl = document.getElementById("chronicAIResult");
+  if(resultEl) resultEl.innerHTML=`<div style="text-align:center;padding:16px;"><div class="spinner"></div><p style="font-size:13px;color:var(--text-muted);">Getting AI insights for ${condition}…</p></div>`;
+  const result = await callGroq([{role:"user",content:prompt}], buildSystemPrompt());
+  if(resultEl) resultEl.innerHTML=`<div class="ai-result-box"><h4>🤖 AI Insights — ${condition}</h4>${result.replace(/\n/g,"<br>")}</div>`;
+}
+
+// ────────────────────── FAMILY DASHBOARD ──────────────────────
+function renderFamilyDashboard() {
+  const u = window.AppState.user;
+  const familyCode = u.familyCode||"";
+  let html = `<div style="background:var(--sky-light);padding:16px;border-radius:var(--radius-sm);margin-bottom:20px;border:1px solid rgba(59,130,196,0.2);">
+    <h4 style="color:var(--sky-dark);margin-bottom:8px;">🏠 Family Network</h4>
+    <p style="font-size:13px;margin-bottom:4px;">Your Family Code: <strong style="font-family:monospace;font-size:15px;letter-spacing:2px;">${familyCode||"Not set"}</strong></p>
+    <p style="font-size:13px;color:var(--text-muted);">Share this code with family members during their registration to link your health dashboards.</p>
+    ${familyCode?`<button onclick="navigator.clipboard.writeText('${familyCode}').then(()=>alert('Family code copied!'))" style="margin-top:8px;background:var(--sky);color:white;border:none;padding:6px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;">📋 Copy Code</button>`:""}
+  </div>`;
+
+  // Your own card
+  const taken = (window.AppState.medications||[]).filter(m=>m.taken).length;
+  const total = (window.AppState.medications||[]).length;
+  const pct = total>0?Math.round((taken/total)*100):0;
+  html += `<h4 style="margin-bottom:12px;">👤 Your Health Summary</h4>
+  <div class="family-member-card" style="border:2px solid var(--sky);">
+    <h4>${u.name} (You) · Age ${u.age}</h4>
+    <div class="family-stats-row">
+      <div class="family-stat"><span>${window.AppState.vitals.bloodPressure}</span><small>Blood Pressure</small></div>
+      <div class="family-stat"><span>${window.AppState.vitals.heartRate}</span><small>Heart Rate</small></div>
+      <div class="family-stat"><span>${taken}/${total}</span><small>Meds Today</small></div>
+      <div class="family-stat"><span>${window.AppState.vitals.sleepDuration}</span><small>Sleep</small></div>
+    </div>
+    <div style="margin-top:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>Medication Adherence Today</span><span style="font-weight:700;color:${pct>=80?'var(--sage)':pct>=50?'#f59e0b':'var(--coral)'};">${pct}%</span></div><div class="adherence-bar-wrap"><div class="adherence-bar" style="width:${pct}%;background:${pct>=80?'var(--sage)':pct>=50?'#f59e0b':'var(--coral)'};"></div></div></div>
+  </div>`;
+
+  // Family members
+  const members = window.AppState.familyMembers||[];
+  if(members.length>0){
+    html+=`<h4 style="margin-top:16px;margin-bottom:12px;">👨‍👩‍👧 Linked Family Members (${members.length})</h4>`;
+    members.forEach(m=>{
+      html+=`<div class="family-member-card"><h4>${m.name||"Family Member"} · Age ${m.age||"—"}</h4><div style="font-size:13px;color:var(--text-muted);">Last seen: ${m.updatedAt?.toDate?m.updatedAt.toDate().toLocaleDateString():"Recently"}</div><span class="badge-p info">Linked</span></div>`;
+    });
+  } else {
+    html+=`<div style="background:var(--cream);border:1px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;margin-top:16px;"><p style="font-size:14px;color:var(--text-muted);">No family members linked yet. Share your family code <strong>${familyCode||"(set a code in registration)"}</strong> with family to connect.</p></div>`;
+  }
+
+  // Alerts
+  const alerts = window.AppState.alerts||[];
+  if(alerts.length>0){
+    html+=`<h4 style="margin-top:20px;margin-bottom:12px;">🔔 Recent Alerts (${alerts.length})</h4>`;
+    alerts.slice(0,5).forEach(a=>{
+      const color={danger:"coral",warn:"warn",info:"info"}[a.severity]||"info";
+      html+=`<div class="alert-item ${color==="coral"?"":""+color}"><div><div style="font-weight:600;font-size:14px;">${a.message}</div><div style="font-size:12px;color:var(--text-muted);">Type: ${a.type}</div></div><span class="badge-p ${color==="coral"?"danger":color}">${a.severity||"info"}</span></div>`;
+    });
+  }
+  return html;
+}
+
+// ────────────────────── FAMILY ALERT CENTER ──────────────────────
+function renderFamilyAlertCenter() {
+  const alerts = window.AppState.alerts||[];
+  const meds = window.AppState.medications||[];
+  let html=`<div class="groq-badge">🔔 Real-Time Alert Center</div>`;
+  // Missed meds
+  const missed = meds.filter(m=>!m.taken);
+  if(missed.length>0){
+    missed.forEach(m=>{ html+=`<div class="alert-item warn"><div><div style="font-weight:600;font-size:14px;">💊 Missed Medication</div><div style="font-size:13px;color:var(--text-muted);">${m.name} ${m.dose} was due at ${m.time}</div></div><span class="badge-p warn">Pending</span></div>`; });
+  }
+  if(alerts.length>0){
+    alerts.forEach(a=>{ html+=`<div class="alert-item ${a.severity==="danger"?"":""+a.severity}"><div><div style="font-weight:600;font-size:14px;">${a.message}</div><div style="font-size:12px;color:var(--text-muted);">${a.type}</div></div><span class="badge-p ${a.severity==="danger"?"danger":a.severity||"info"}">${a.severity||"info"}</span></div>`; });
+  }
+  if(missed.length===0&&alerts.length===0){ html+=`<div style="background:var(--sage-light);border:1px solid rgba(107,175,141,0.3);border-radius:var(--radius-sm);padding:20px;text-align:center;"><div style="font-size:32px;margin-bottom:10px;">✅</div><div style="font-weight:700;color:#2d7a55;font-size:16px;">All Clear</div><p style="font-size:14px;color:var(--text-muted);">No active alerts. All medications taken, no missed doses.</p></div>`; }
+  html+=`<button onclick="openAppModal('familyDashboard')" class="btn-primary" style="width:100%;justify-content:center;margin-top:16px;font-size:14px;">View Full Family Dashboard</button>`;
+  return html;
+}
+
+// ────────────────────── VITALS HISTORY MODAL ──────────────────────
+function buildVitalsHistoryContent() {
+  const history = window.AppState.vitalsHistory||[];
+  if(history.length===0) return `<div class="graph-no-data">📊 No vitals history yet. Log your vitals using the "Log Vitals" button to start building your health trend charts.</div>`;
+  const W=540,H=140,pad={top:12,right:20,bottom:30,left:48};
+  const drawW=W-pad.left-pad.right, drawH=H-pad.top-pad.bottom;
+  function toX(i,n){ return pad.left+(n===1?drawW/2:(i/(n-1))*drawW); }
+  function toY(val,minV,maxV){ return pad.top+drawH-((val-minV)/(Math.max(maxV-minV,1)))*drawH; }
+  function makeSVG(series,color,minV,maxV,label,unit,series2,color2,label2){
+    const n=series.length; if(n===0) return "";
+    const pts=series.map((v,i)=>`${toX(i,n).toFixed(1)},${toY(v,minV,maxV).toFixed(1)}`).join(" L ");
+    const dots=series.map((v,i)=>`<circle cx="${toX(i,n).toFixed(1)}" cy="${toY(v,minV,maxV).toFixed(1)}" r="4" fill="${color}" stroke="white" stroke-width="2"><title>${label}: ${v}${unit}</title></circle>`).join("");
+    const ticks=[minV,Math.round((minV+maxV)/2),maxV];
+    const yTicks=ticks.map(t=>`<text x="${pad.left-6}" y="${toY(t,minV,maxV)+4}" font-size="10" fill="#5A6A7E" text-anchor="end">${t}</text><line x1="${pad.left}" y1="${toY(t,minV,maxV)}" x2="${pad.left+drawW}" y2="${toY(t,minV,maxV)}" stroke="rgba(26,43,74,0.06)" stroke-width="1"/>`).join("");
+    const step=n<=6?1:Math.ceil(n/6);
+    const xLabels=series.map((_,i)=>i%step===0?`<text x="${toX(i,n).toFixed(1)}" y="${H-4}" font-size="9" fill="#5A6A7E" text-anchor="middle">${i+1}</text>`:"").join("");
+    let s2html="";
+    if(series2&&color2){ const pts2=series2.map((v,i)=>`${toX(i,n).toFixed(1)},${toY(v,minV,maxV).toFixed(1)}`).join(" L "); const dots2=series2.map((v,i)=>`<circle cx="${toX(i,n).toFixed(1)}" cy="${toY(v,minV,maxV).toFixed(1)}" r="3" fill="${color2}" stroke="white" stroke-width="1.5"><title>${label2}: ${v}${unit}</title></circle>`).join(""); s2html=`<polyline points="${pts2}" fill="none" stroke="${color2}" stroke-width="2" stroke-dasharray="4,2" stroke-linecap="round" stroke-linejoin="round"/>${dots2}`; }
+    return `<svg viewBox="0 0 ${W} ${H}" style="height:${H}px;width:100%;"><rect x="${pad.left}" y="${pad.top}" width="${drawW}" height="${drawH}" fill="rgba(59,130,196,0.03)" rx="4"/>${yTicks}<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${s2html}${dots}${xLabels}</svg>`;
+  }
+  const bpSys=history.map(v=>parseInt((v.bloodPressure||"120/80").split("/")[0])||120);
+  const bpDia=history.map(v=>parseInt((v.bloodPressure||"120/80").split("/")[1])||80);
+  const hr=history.map(v=>parseInt(v.heartRate)||72);
+  const slp=history.map(v=>{ const m=(v.sleepDuration||"7h 0m").match(/(\d+)h\s*(\d+)?m?/); return m?parseFloat(m[1])+(parseFloat(m[2]||0)/60):7; });
+  const sug=history.map(v=>parseInt(v.bloodSugar)||100);
+  return `
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">${history.length} readings recorded. Log vitals regularly to see meaningful trends.</p>
+    <div class="graph-tabs">
+      <button class="graph-tab-btn active" onclick="switchGraphTab(this,'gBP')">🩸 Blood Pressure</button>
+      <button class="graph-tab-btn" onclick="switchGraphTab(this,'gHR')">❤️ Heart Rate</button>
+      <button class="graph-tab-btn" onclick="switchGraphTab(this,'gSlp')">😴 Sleep</button>
+      <button class="graph-tab-btn" onclick="switchGraphTab(this,'gSug')">💧 Blood Sugar</button>
+    </div>
+    <div id="gBP">${makeSVG(bpSys,"#3B82C4",80,170,"Systolic"," mmHg",bpDia,"#6BAF8D","Diastolic")}</div>
+    <div id="gHR" style="display:none">${makeSVG(hr,"#E8725A",50,110,"Heart Rate"," bpm")}</div>
+    <div id="gSlp" style="display:none">${makeSVG(slp,"#7C3AED",4,10,"Sleep","h")}</div>
+    <div id="gSug" style="display:none">${makeSVG(sug,"#f59e0b",60,200,"Blood Sugar"," mg/dL")}</div>
+    <h4 style="margin-top:20px;margin-bottom:12px;">Full Log</h4>
+    <div style="overflow-x:auto;"><table class="vitals-log-table"><thead><tr><th>Reading</th><th>BP</th><th>Sugar</th><th>HR</th><th>Weight</th><th>Sleep</th></tr></thead><tbody>
+    ${[...history].reverse().map((v,i)=>`<tr><td>#${history.length-i}</td><td>${v.bloodPressure||"—"}</td><td>${v.bloodSugar||"—"}</td><td>${v.heartRate||"—"}</td><td>${v.weight||"—"}</td><td>${v.sleepDuration||"—"}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+window.switchGraphTab = function(el,targetId) {
+  document.querySelectorAll(".graph-tab-btn").forEach(b=>b.classList.remove("active")); el.classList.add("active");
+  ["gBP","gHR","gSlp","gSug"].forEach(id=>{ const d=document.getElementById(id); if(d) d.style.display=(id===targetId)?"block":"none"; });
+};
+
+// ────────────────────── MODAL ROUTER ──────────────────────
+window.openAppModal = function(targetView) {
+  const overlay=document.getElementById("systemAppOverlay");
+  const title=document.getElementById("systemOverlayTitle");
+  const body=document.getElementById("systemOverlayBody");
+  body.innerHTML=""; overlay.style.display="flex";
+
+  switch(targetView) {
+
+    case "userProfile":
+      title.innerText = "👤 My Profile & Settings";
+      const u = window.AppState.user;
+      const qrData = encodeURIComponent(`NAME:${u.name}|DOB:${u.dob}|BLOOD:${u.bloodGroup}|ALLERGIES:${u.allergies}|EMERGENCY:${u.emergencyContactName} ${u.emergencyContactPhone}|CONDITIONS:${(u.chronicConditions||[]).join(",")}`);
+      body.innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px;">
+          <div>
+            <h4 style="margin-bottom:12px; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:6px;">Personal Information</h4>
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-input" id="editName" value="${u.name||''}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-input" id="editEmail" value="${u.email||''}" disabled style="opacity:0.6;" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Date of Birth</label>
+                <input type="date" class="form-input" id="editDob" value="${u.dob||''}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Gender</label>
+                <select class="form-select" id="editGender">
+                  <option value="Male" ${u.gender==='Male'?'selected':''}>Male</option>
+                  <option value="Female" ${u.gender==='Female'?'selected':''}>Female</option>
+                  <option value="Other" ${u.gender==='Other'?'selected':''}>Other</option>
+                </select>
+              </div>
+            </div>
+            
+            <h4 style="margin-top:16px; margin-bottom:12px; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:6px;">Health Information</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Blood Group</label>
+                <select class="form-select" id="editBloodGroup">
+                  <option ${u.bloodGroup==='O+'?'selected':''}>O+</option>
+                  <option ${u.bloodGroup==='O-'?'selected':''}>O-</option>
+                  <option ${u.bloodGroup==='A+'?'selected':''}>A+</option>
+                  <option ${u.bloodGroup==='A-'?'selected':''}>A-</option>
+                  <option ${u.bloodGroup==='B+'?'selected':''}>B+</option>
+                  <option ${u.bloodGroup==='B-'?'selected':''}>B-</option>
+                  <option ${u.bloodGroup==='AB+'?'selected':''}>AB+</option>
+                  <option ${u.bloodGroup==='AB-'?'selected':''}>AB-</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Allergies</label>
+                <input type="text" class="form-input" id="editAllergies" value="${u.allergies||''}" placeholder="e.g. Penicillin, Sulfa" />
+              </div>
+            </div>
+            
+            <h4 style="margin-top:16px; margin-bottom:12px; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:6px;">Contact Information</h4>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" class="form-input" id="editPhone" value="${u.phone||''}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-input" id="editAddress" value="${u.address||''}" />
+            </div>
+            
+            <h4 style="margin-top:16px; margin-bottom:12px; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:6px;">Emergency Contact</h4>
+            <div class="form-group">
+              <label class="form-label">Contact Name</label>
+              <input type="text" class="form-input" id="editEmergName" value="${u.emergencyContactName||''}" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Contact Phone</label>
+                <input type="tel" class="form-input" id="editEmergPhone" value="${u.emergencyContactPhone||''}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Relationship</label>
+                <input type="text" class="form-input" id="editEmergRelation" value="${u.emergencyContactRelation||''}" />
+              </div>
+            </div>
+            
+            <button class="btn-primary" style="width:100%; justify-content:center; margin-top:16px;" onclick="saveProfileChanges()">💾 Save Profile Changes</button>
+          </div>
+          
+          <div>
+            <h4 style="margin-bottom:12px; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:6px;">🚨 Emergency Health Passport</h4>
+            <div style="background:var(--warm-white); border:2px dashed var(--coral); border-radius:var(--radius); padding:16px; text-align:center; margin-bottom:16px;">
+              <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Quick access QR for emergency responders</p>
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrData}" alt="Health Passport QR" style="border-radius:8px; border:2px solid var(--border);" />
+              <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">Scan to access your health info</p>
+            </div>
+            
+            <h4 style="margin-bottom:12px; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:6px;">Health Conditions</h4>
+            <div style="background:var(--cream); border-radius:var(--radius-sm); padding:12px; margin-bottom:16px; font-size:13px; color:var(--navy);">
+              ${(u.chronicConditions && u.chronicConditions.length > 0) 
+                ? u.chronicConditions.map(c => '<div style="margin-bottom:6px; padding:6px; background:white; border-radius:6px; display:flex; align-items:center; gap:8px;"><span style="font-size:16px;">⚕️</span> <strong>' + c + '</strong></div>').join('')
+                : '<div style="color:var(--text-muted); font-style:italic;">No chronic conditions recorded</div>'}
+            </div>
+            
+            <h4 style="margin-bottom:12px; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:6px;">Family Settings</h4>
+            <div style="background:var(--sky-light); border:1px solid var(--sky); border-radius:var(--radius-sm); padding:12px; margin-bottom:16px;">
+              <div style="font-size:13px; font-weight:600; color:var(--sky-dark); margin-bottom:6px;">Family ID</div>
+              <div style="font-size:14px; color:var(--navy); font-weight:700; word-break:break-all;">${u.familyId || 'Not set'}</div>
+              <p style="font-size:11px; color:var(--text-muted); margin-top:8px;">Share this ID with family members to link dashboards and allow them to see your health alerts.</p>
+            </div>
+            
+            ${(u.gender === 'Female' && u.age >= 45 && u.age <= 60) ? '<h4 style="margin-bottom:12px; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:6px;">🌸 Women\'s Health</h4><div style="background:var(--pink-light); border:1px solid var(--pink-border); border-radius:var(--radius-sm); padding:12px;"><label class="form-label">Menopause Status</label><select class="form-select" id="editMenopause" style="margin-top:6px;"><option value="No" ' + (u.menopauseStatus==='No'?'selected':'') + '>No</option><option value="Yes" ' + (u.menopauseStatus==='Yes'?'selected':'') + '>Yes — Post-Menopause</option><option value="Perimenopause" ' + (u.menopauseStatus==='Perimenopause'?'selected':'') + '>Perimenopause</option><option value="N/A" ' + (u.menopauseStatus==='N/A'?'selected':'') + '>Prefer not to say</option></select></div>' : ''}
+          </div>
+        </div>
+      `;
+      break;
+
+    case "systemLoginGateway":
+      title.innerText="SilverCare Access Gateway";
+      body.innerHTML=`
+        <div class="auth-tabs">
+          <button class="auth-tab-btn active" id="tabBtnPatient" onclick="switchAuthGatewayTab('patient')">Patient Sign-In</button>
+          <button class="auth-tab-btn" id="tabBtnAdmin" onclick="switchAuthGatewayTab('admin')">Admin Terminal</button>
+        </div>
+        <div id="formAreaPatient">
+          <div style="background:var(--sky-light);padding:14px;border-radius:var(--radius-sm);margin-bottom:20px;font-size:13px;color:var(--sky-dark);font-weight:500;">🔐 Sign in securely with your Google account. Health data is synced end-to-end encrypted to the cloud.</div>
+          <button class="google-btn" onclick="window.signInWithGoogle()">
+            <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Continue with Google
+          </button>
+          <p style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:16px;">First time? We'll set up your profile after sign-in.</p>
+        </div>
+        <div id="formAreaAdmin" style="display:none;">
+          <form onsubmit="handleAdminLogin(event)">
+            <p style="font-size:14px;color:var(--text-muted);margin-bottom:15px;border-left:3px solid var(--coral);padding-left:10px;">Root operational override terminal.</p>
+            <div class="form-group"><label class="form-label">Admin ID</label><input type="text" class="form-input" id="adminTargetId" placeholder="admin" required /></div>
+            <div class="form-group"><label class="form-label">Secret Key</label><input type="password" class="form-input" id="adminCipherKey" placeholder="admin123" required /></div>
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;background:#512DA8;">Verify Admin Token</button>
+          </form>
+        </div>`;
+      break;
+
+    case "newUserRegistration":
+      title.innerText="Complete Your Health Profile";
+      body.innerHTML=`
+        <div style="background:var(--sage-light);padding:12px 14px;border-radius:var(--radius-sm);font-size:13px;color:#2d7a55;margin-bottom:20px;font-weight:500;">✅ Signed in as <strong>${window.AppState.user.name}</strong> (${window.AppState.user.email})</div>
+        <form onsubmit="handleNewUserRegistration(event)">
+          <h4 style="margin-bottom:12px;color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:6px;">1. Personal Health Details</h4>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" class="form-input" id="regDob" required onchange="evaluateAgeClassificationFromDob(this.value)"/></div>
+            <div class="form-group"><label class="form-label">Biological Sex</label><select class="form-select" id="regGender" onchange="evaluateGenderOptionsFromReg(this.value)"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Blood Group</label><select class="form-select" id="regBloodGroup"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
+            <div class="form-group"><label class="form-label">Known Allergies</label><input type="text" class="form-input" id="regAllergies" placeholder="e.g. Penicillin, Sulfa" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" class="form-input" id="regPhone" placeholder="+91 98765 43210" required/></div>
+            <div class="form-group"><label class="form-label">City / Address</label><input type="text" class="form-input" id="regAddress" placeholder="City, State" required/></div>
+          </div>
+          <div id="ageClassificationNotice" style="margin-bottom:12px;font-weight:600;color:var(--sky-dark);font-size:13px;">Enter your date of birth to see your dashboard type.</div>
+          
+          <h4 style="margin-bottom:12px;color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:6px;">2. Emergency Contact</h4>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Contact Name</label><input type="text" class="form-input" id="regEmergName" placeholder="Family member name" required/></div>
+            <div class="form-group"><label class="form-label">Contact Phone</label><input type="tel" class="form-input" id="regEmergPhone" placeholder="+91 …" required/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Contact Email</label><input type="email" class="form-input" id="regEmergEmail" placeholder="family@email.com"/></div>
+            <div class="form-group"><label class="form-label">Relationship</label><input type="text" class="form-input" id="regEmergAddress" placeholder="Son / Daughter / Spouse"/></div>
+          </div>
+          
+          <div id="womenHealthModule" style="display:none;background:var(--coral-light);padding:16px;border-radius:var(--radius-sm);margin-bottom:14px;">
+            <label class="form-label">Menopause Status</label>
+            <select class="form-select" id="regMenopause"><option value="No">No</option><option value="Yes">Yes — Post-Menopause</option><option value="Currently Transitioning (Perimenopause)">Currently Transitioning (Perimenopause)</option><option value="Not Sure">Not Sure</option></select>
+          </div>
+          
+          <h4 style="margin-bottom:12px;color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:6px;">3. Family & Conditions</h4>
+          <div class="form-group">
+            <label class="form-label">Family Code (share with family to link dashboards)</label>
+            <input type="text" class="form-input" id="regFamilyCode" placeholder="Leave blank to auto-generate, or enter an existing family code"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Chronic Conditions</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              ${["Diabetes","Hypertension","Heart Disease","Asthma","Arthritis","Thyroid","Kidney Disease","High Cholesterol","None"].map(c=>`<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400;color:var(--navy);"><input type="checkbox" name="chronicCondition" value="${c}"/> ${c}</label>`).join("")}
+            </div>
+          </div>
+          
+          <h4 style="margin-bottom:12px;color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:6px;">4. AI Configuration</h4>
+          <div class="form-group">
+            <label class="form-label">Groq API Key (required for AI features)</label>
+            <input type="password" class="form-input" id="regGroqKey" placeholder="gsk_…"/>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Get your free key at <a href="https://console.groq.com" target="_blank" style="color:var(--sky);">console.groq.com</a>. Used for AI chatbot, prescription analysis, and symptom guidance.</div>
+          </div>
+          
+          <button type="submit" class="btn-primary" style="width:100%;justify-content:center;margin-top:8px;">Save Profile & Enter Dashboard →</button>
+        </form>`;
+      break;
+
+    case "liveDashboard":
+      title.innerText="Log Today's Vitals";
+      body.innerHTML=`
+        <p style="font-size:14px;color:var(--text-muted);margin-bottom:18px;">Each entry is saved to your health history and updates your trend charts.</p>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Blood Pressure (mmHg)</label><input type="text" class="form-input" id="logBP" placeholder="120/80" value="${window.AppState.vitals.bloodPressure}"/></div>
+          <div class="form-group"><label class="form-label">Blood Sugar (mg/dL)</label><input type="text" class="form-input" id="logBS" placeholder="98" value="${window.AppState.vitals.bloodSugar}"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Heart Rate (bpm)</label><input type="number" class="form-input" id="logHR" placeholder="72" value="${window.AppState.vitals.heartRate}"/></div>
+          <div class="form-group"><label class="form-label">Weight (kg)</label><input type="text" class="form-input" id="logWeight" placeholder="74" value="${window.AppState.vitals.weight}"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Sleep Duration</label><input type="text" class="form-input" id="logSleep" placeholder="7h 30m" value="${window.AppState.vitals.sleepDuration}"/></div>
+          <div class="form-group"><label class="form-label">Water Glasses Today</label><input type="number" class="form-input" id="logWater" min="0" max="20" value="${window.AppState.vitals.waterGlasses||6}"/></div>
+        </div>
+        <div style="background:var(--sky-light);padding:12px;border-radius:var(--radius-sm);font-size:13px;color:var(--sky-dark);margin-bottom:16px;">📊 Each save creates a data point in your health trend charts. Log daily for the best insights.</div>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="saveVitalsAction()">📊 Save Vitals to Health History</button>`;
+      break;
+
+    case "vitalsHistory":
+      title.innerText="Health Trend Charts";
+      body.innerHTML = buildVitalsHistoryContent();
+      break;
+
+    case "medicineReminders":
+      title.innerText="Medicine Reminder System";
+      body.innerHTML=`
+        <div style="background:var(--warm-white);border:1px solid var(--border);padding:18px;border-radius:var(--radius-sm);margin-bottom:20px;">
+          <h4 style="margin-bottom:14px;font-size:15px;">Add New Medication</h4>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Medication Name *</label><input type="text" class="form-input" id="newMedName" placeholder="e.g. Metformin"/></div>
+            <div class="form-group"><label class="form-label">Dose</label><input type="text" class="form-input" id="newMedDose" placeholder="e.g. 500mg"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Time *</label><input type="text" class="form-input" id="newMedTime" placeholder="e.g. 8 AM"/></div>
+            <div class="form-group"><label class="form-label">Frequency</label><select class="form-select" id="newMedFreq"><option>Daily</option><option>Twice Daily</option><option>Three Times Daily</option><option>Weekly</option><option>As Needed</option></select></div>
+          </div>
+          <div class="form-group"><label class="form-label">Notes (optional)</label><input type="text" class="form-input" id="newMedNotes" placeholder="e.g. Take with food"/></div>
+          <button class="btn-primary" style="width:100%;justify-content:center;font-size:14px;" onclick="handleMedicationAdd()">+ Add Medication</button>
+        </div>
+        <h4 style="margin-bottom:12px;">Active Prescriptions</h4>
+        <div id="modalMedList"></div>
+        <div style="margin-top:16px;padding:12px;background:var(--sky-light);border-radius:var(--radius-sm);font-size:13px;color:var(--sky-dark);">💊 Mark each dose as taken after you take it. Your adherence score updates automatically.</div>`;
+      renderModalMedicationEntries();
+      break;
+
+    case "emergencySos":
+      title.innerText="Emergency SOS Broadcast";
+      body.innerHTML=`
+        <div style="background:var(--coral-light);border:2px dashed var(--coral);padding:24px;border-radius:var(--radius);text-align:center;margin-bottom:20px;">
+          <div style="font-size:48px;margin-bottom:12px;">🆘</div>
+          <h2 style="color:#c44d34;margin-bottom:8px;font-family:'Playfair Display',serif;">Emergency SOS Broadcast</h2>
+          <p style="font-size:14px;margin-bottom:20px;color:var(--navy);">Sends your live location, full medical profile, and emergency data to your contacts and local emergency services.</p>
+          <div style="background:white;border-radius:12px;padding:16px;margin-bottom:20px;text-align:left;font-size:13px;">
+            <div style="font-weight:700;margin-bottom:8px;color:var(--navy);">Will Broadcast:</div>
+            <div style="color:var(--text-muted);line-height:1.8;">📍 GPS Location · 👤 ${window.AppState.user.name} · 🩸 Blood Group: ${window.AppState.user.bloodGroup||"O+"}<br>⚠️ Allergies: ${window.AppState.user.allergies||"None"} · 📞 Contact: ${window.AppState.user.emergencyContactName||"Not set"} (${window.AppState.user.emergencyContactPhone||"—"})</div>
+          </div>
+          <button type="button" class="sos-btn" style="width:100%;padding:18px;font-size:18px;border-radius:12px;" onclick="simulateSosTriggerDeployment()">🚨 ACTIVATE SOS NOW</button>
+        </div>
+        <div id="sosLogTerminal" style="background:var(--navy);color:#a6b7d1;font-family:monospace;padding:16px;border-radius:var(--radius-sm);font-size:12px;min-height:100px;white-space:pre-wrap;">[SYSTEM]: Standby. Press activation button above to dispatch.</div>
+        ${window.AppState.sosLogs.length>0?`<h4 style="margin-top:16px;margin-bottom:10px;">Recent SOS Events</h4>${window.AppState.sosLogs.slice(0,3).map(s=>`<div class="list-item-card"><div style="font-size:13px;">${s.timestamp||"Recent"} · ${s.patientName}</div><span class="badge-p danger">Dispatched</span></div>`).join("")}`:""}`;
+      break;
+
+    case "healthPassport":
+      title.innerText="Emergency Health Passport QR";
+      const medsPassport=(window.AppState.medications||[]).map(m=>`${m.name} ${m.dose}`).join(", ");
+      const qrDataPassport=encodeURIComponent(`NAME:${window.AppState.user.name}|AGE:${window.AppState.user.age}|BLOOD:${window.AppState.user.bloodGroup||"O+"}|ALLERGIES:${window.AppState.user.allergies||"None"}|CONDITIONS:${(window.AppState.user.chronicConditions||[]).join(",")}|MEDS:${medsPassport}|EMERGENCY:${window.AppState.user.emergencyContactName}:${window.AppState.user.emergencyContactPhone}`);
+      body.innerHTML=`
+        <div style="text-align:center;">
+          <p style="margin-bottom:20px;font-size:14px;color:var(--text-muted);">Any healthcare provider can scan this QR code to instantly access your critical medical information — even if you are unconscious.</p>
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrDataPassport}" alt="Health QR Code" style="border-radius:8px;border:4px solid var(--navy);" />
+          <div style="margin:12px 0 20px;font-family:monospace;font-size:13px;font-weight:700;color:var(--navy);">${window.AppState.user.name.toUpperCase()} — HEALTH PASSPORT</div>
+          <div style="background:white;border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;text-align:left;">
+            <h4 style="margin-bottom:12px;color:var(--sky-dark);">Passport Contains:</h4>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;">
+              <div><strong>Name:</strong> ${window.AppState.user.name}</div>
+              <div><strong>Age:</strong> ${window.AppState.user.age}</div>
+              <div><strong>Blood Group:</strong> ${window.AppState.user.bloodGroup||"O+"}</div>
+              <div><strong>Allergies:</strong> ${window.AppState.user.allergies||"None"}</div>
+              <div style="grid-column:1/-1;"><strong>Conditions:</strong> ${(window.AppState.user.chronicConditions||[]).join(", ")||"None"}</div>
+              <div style="grid-column:1/-1;"><strong>Medications:</strong> ${medsPassport||"None"}</div>
+              <div style="grid-column:1/-1;"><strong>Emergency Contact:</strong> ${window.AppState.user.emergencyContactName||"Not set"} · ${window.AppState.user.emergencyContactPhone||"—"}</div>
+            </div>
+          </div>
+        </div>`;
+      break;
+
+    case "careMap":
+      title.innerText="Live Care Locator Map";
+      body.innerHTML=`
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input type="text" class="form-input" id="careMapSearch" placeholder="Search: hospital, pharmacy, clinic…" oninput="generateDynamicMapLayer(this.value)"/>
+            <button class="chat-send-btn" onclick="generateDynamicMapLayer(document.getElementById('careMapSearch').value)">Search</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button onclick="generateDynamicMapLayer('hospital')" style="background:var(--coral-light);border:1px solid rgba(232,114,90,0.3);color:#c44d34;padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:600;">🏥 Hospitals</button>
+            <button onclick="generateDynamicMapLayer('pharmacy')" style="background:var(--sky-light);border:1px solid rgba(59,130,196,0.3);color:var(--sky-dark);padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:600;">💊 Pharmacies</button>
+            <button onclick="generateDynamicMapLayer('')" style="background:var(--cream);border:1px solid var(--border);color:var(--navy);padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;font-weight:600;">📍 All</button>
+          </div>
+        </div>
+        <div class="interactive-map-frame" id="liveAppMapRenderView">
+          <div class="map-grid-lines"></div>
+          <div class="map-highway" style="width:140%;height:8px;transform:rotate(-20deg);top:42%;left:-20%;"></div>
+          <div class="map-highway" style="width:8px;height:140%;transform:rotate(0deg);top:-20%;left:48%;"></div>
+          <div class="map-marker-pin" style="top:50%;left:50%;"><div class="pin-bubble" style="background:var(--sky-dark);">📍 You</div><div class="pin-dot" style="background:white;border-color:var(--sky-dark);width:16px;height:16px;"></div></div>
+          <svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;"><polyline id="liveMapDynamicRoutePath" points="" fill="none" stroke="transparent" stroke-width="3" stroke-dasharray="6"/></svg>
+        </div>
+        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn-outline" style="padding:10px;font-size:14px;justify-content:center;" onclick="alert('🏥 Routing to City Central General Hospital (0.8 km, ETA 4 mins)')">🏥 Nearest ER</button>
+          <button class="btn-outline" style="padding:10px;font-size:14px;justify-content:center;" onclick="alert('💊 Routing to Apollo Wellness Pharmacy (0.3 km, ETA 2 mins)')">💊 Nearest Pharmacy</button>
+        </div>
+        <div style="margin-top:14px;background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;">
+          <h4 style="font-size:14px;margin-bottom:10px;">Nearby Facilities</h4>
+          ${FACILITIES_DB.map(f=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><div><strong>${f.name}</strong><div style="color:var(--text-muted);">${f.type} · ${f.dist} · ETA ${f.eta}</div></div><button onclick="alert('Routing to ${f.name}')" style="background:var(--sky-light);border:none;color:var(--sky-dark);padding:4px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;">Route →</button></div>`).join("")}
+        </div>`;
+      setTimeout(()=>generateDynamicMapLayer(""),100);
+      break;
+
+    case "prescriptionScanner":
+      title.innerText="Prescription Scanner — AI Powered";
+      body.innerHTML=`
+        <div class="groq-badge">🤖 Powered by Groq AI Vision</div>
+        <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">Upload a photo of any prescription — AI will extract each medicine, dosage, schedule, and automatically add them to your reminders.</p>
+        <div class="upload-zone" id="rxUploadZone">
+          <div style="font-size:40px;margin-bottom:10px;">📄</div>
+          <div style="font-weight:600;color:var(--navy);font-size:15px;">Click to upload or drag &amp; drop</div>
+          <p>Supports JPG, PNG, PDF images of prescriptions</p>
+          <input type="file" id="rxFileInput" accept="image/*,application/pdf"/>
+        </div>
+        <div id="rxPreview" style="margin-top:14px;text-align:center;"></div>
+        <div id="rxResult"></div>
+        <div style="margin-top:16px;padding:12px;background:var(--sage-light);border-radius:var(--radius-sm);font-size:13px;color:#2d7a55;">✅ Extracted medicines are automatically added to your Medicine Reminders list.</div>`;
+      setTimeout(()=>setupUploadZone("rxUploadZone","rxFileInput","rxPreview","rxResult","You are a medical AI. This is a prescription image. Extract ALL medicines listed with their: name, dosage, frequency, and any special instructions. Number each medicine clearly. Then add a brief note about any important drug interactions or warnings. If this is not a prescription, say so."),100);
+      break;
+
+    case "reportExplainer":
+      title.innerText="Medical Report Explainer — AI";
+      body.innerHTML=`
+        <div class="groq-badge">🤖 Powered by Groq AI</div>
+        <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">Upload a report image or paste report values — AI explains every number in plain language.</p>
+        <div class="upload-zone" id="reportUploadZone">
+          <div style="font-size:40px;margin-bottom:10px;">🩺</div>
+          <div style="font-weight:600;color:var(--navy);font-size:15px;">Upload Blood Report / Lab Report</div>
+          <p>JPG, PNG — AI will read and explain all values</p>
+          <input type="file" id="reportFileInput" accept="image/*"/>
+        </div>
+        <div id="reportImagePreview" style="margin-top:12px;text-align:center;"></div>
+        <div style="margin:16px 0;text-align:center;color:var(--text-muted);font-size:13px;font-weight:600;">— OR paste report values manually —</div>
+        <div class="form-group"><label class="form-label">Paste Report Values</label><textarea class="form-textarea" id="reportTextInput" placeholder="e.g. HbA1c: 7.2%, Glucose: 126mg/dL, Hemoglobin: 11.8g/dL, WBC: 7200, Creatinine: 1.1mg/dL…" style="min-height:100px;"></textarea></div>
+        <button class="btn-primary" style="width:100%;justify-content:center;margin-bottom:10px;" onclick="analyzeTextReport()">🤖 Analyze Text Report</button>
+        <div id="reportResult"></div>`;
+      setTimeout(()=>setupUploadZone("reportUploadZone","reportFileInput","reportImagePreview","reportResult","You are a medical AI assistant. This is a medical lab report or blood test result image. For each value/test you can see: 1) Name the test clearly, 2) State the value and normal range, 3) Whether it's Normal/High/Low, 4) What it means in simple terms for a patient. Provide a summary at the end with key points to discuss with their doctor. Use clear formatting."),100);
+      break;
+
+    case "symptomGuidance":
+      title.innerText="Symptom Checker — AI Guidance";
+      body.innerHTML=`
+        <div class="groq-badge">🤖 Powered by Groq AI</div>
+        <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">Describe your symptoms for an AI assessment with specialist recommendations. <strong>This is not a medical diagnosis.</strong></p>
+        <div class="form-group"><label class="form-label">Describe Your Symptoms *</label><textarea class="form-textarea" id="symptomInput" placeholder="e.g. Chest pain for 2 hours, shortness of breath, mild sweating…"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Duration</label><select class="form-select" id="symptomDuration"><option>Just started</option><option>Few hours</option><option>1-2 days</option><option>3-7 days</option><option>More than a week</option></select></div>
+          <div class="form-group"><label class="form-label">Severity</label><select class="form-select" id="symptomSeverity"><option>Mild — manageable</option><option>Moderate — affecting daily life</option><option>Severe — very uncomfortable</option><option>Critical — need help now</option></select></div>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="analyzeSymptoms()">🩺 Analyze Symptoms</button>
+        <div id="symptomResult" style="margin-top:16px;"></div>
+        <div style="margin-top:16px;padding:12px;background:var(--coral-light);border-radius:var(--radius-sm);font-size:13px;color:#c44d34;"><strong>⚠️ Emergency:</strong> If you have chest pain, difficulty breathing, sudden weakness, or face drooping — call emergency services immediately (112/911).</div>`;
+      break;
+
+    case "chronicMonitor":
+      title.innerText="Chronic Condition Monitor";
+      body.innerHTML=renderChronicMonitor()+`<div id="chronicAIResult" style="margin-top:16px;"></div>`;
+      break;
+
+    case "familyDashboard":
+      title.innerText="Family Health Dashboard";
+      body.innerHTML=renderFamilyDashboard();
+      break;
+
+    case "familyAlertCenter":
+      title.innerText="Family Alert Center";
+      body.innerHTML=renderFamilyAlertCenter();
+      break;
+
+    case "appointmentManager":
+      title.innerText="Appointment Manager";
+      body.innerHTML=`
+        <div style="background:var(--sky-light);padding:16px;border-radius:var(--radius-sm);margin-bottom:18px;">
+          <h4 style="margin-bottom:14px;color:var(--sky-dark);">Schedule New Appointment</h4>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Doctor Name *</label><input type="text" class="form-input" id="newDocName" placeholder="Dr. Sharma"/></div>
+            <div class="form-group"><label class="form-label">Specialization</label><input type="text" class="form-input" id="newDocSpec" placeholder="Cardiology"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Date *</label><input type="date" class="form-input" id="newDocDate"/></div>
+            <div class="form-group"><label class="form-label">Time *</label><input type="time" class="form-input" id="newDocTime"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Location / Hospital</label><input type="text" class="form-input" id="newDocLocation" placeholder="Hospital name"/></div>
+            <div class="form-group"><label class="form-label">Notes</label><input type="text" class="form-input" id="newDocNotes" placeholder="Regular checkup…"/></div>
+          </div>
+          <button class="btn-primary" style="width:100%;justify-content:center;font-size:14px;" onclick="addAppointment()">+ Add Appointment</button>
+        </div>
+        <h4 style="margin-bottom:12px;">Upcoming Appointments (${window.AppState.appointments.length})</h4>
+        <div id="aptListContainer"></div>`;
+      renderAppointmentsList();
+      break;
+
+    case "wellnessCheck":
+      title.innerText="Daily Wellness Check-In";
+      body.innerHTML=`
+        <p style="font-size:14px;color:var(--text-muted);margin-bottom:18px;">How are you feeling today? Your wellness data helps the AI give better recommendations.</p>
+        <div class="form-group"><label class="form-label">Overall Feeling Today</label><select class="form-select" id="wellnessStatus"><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option></select></div>
+        <div class="form-group"><label class="form-label">Stress Level</label><select class="form-select" id="stressLevel"><option>Low</option><option>Moderate</option><option>High</option><option>Very High</option></select></div>
+        <div class="form-group"><label class="form-label">Mood</label><select class="form-select" id="moodRating"><option>Happy</option><option>Good</option><option>Neutral</option><option>Anxious</option><option>Sad</option><option>Irritable</option></select></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Sleep Hours</label><input type="number" class="form-input" id="sleepHours" value="7" min="0" max="12"/></div>
+          <div class="form-group"><label class="form-label">Water (glasses)</label><input type="number" class="form-input" id="waterIntake" value="6" min="0" max="16"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Activities Today</label><textarea class="form-textarea" id="todayActivities" placeholder="Morning walk, Yoga, Reading…"></textarea></div>
+        ${window.AppState.wellnessLogs.length>0?`<div style="background:var(--cream);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px;"><h4 style="font-size:14px;margin-bottom:8px;">Recent Check-ins</h4>${window.AppState.wellnessLogs.slice(0,3).map(l=>`<div style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>${l.date||""} · ${l.status} · Stress: ${l.stress}</span><span style="color:var(--text-muted);">Sleep: ${l.sleep}h</span></div>`).join("")}</div>`:""}
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="saveWellnessCheck()">Save Today's Check-In</button>`;
+      document.getElementById("wellnessStatus").value = window.AppState.wellnessCheck.currentStatus||"Good";
+      document.getElementById("stressLevel").value = window.AppState.wellnessCheck.stressLevel||"Moderate";
+      break;
+
+    case "sleepTracker":
+      title.innerText="Sleep Tracker";
+      body.innerHTML=`
+        <div style="background:var(--navy);border-radius:var(--radius);padding:28px;text-align:center;margin-bottom:20px;">
+          <div style="font-size:52px;margin-bottom:12px;">🌙</div>
+          <div style="font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:white;">${window.AppState.vitals.sleepDuration}</div>
+          <div style="color:rgba(255,255,255,0.6);font-size:14px;margin-top:4px;">${window.AppState.vitals.sleepTimeline}</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Sleep Duration</label><input type="text" class="form-input" id="sleepDur" value="${window.AppState.vitals.sleepDuration}" placeholder="7h 30m"/></div>
+          <div class="form-group"><label class="form-label">Timeline</label><input type="text" class="form-input" id="sleepTime" value="${window.AppState.vitals.sleepTimeline}" placeholder="10:30 PM – 6:00 AM"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Sleep Quality</label><select class="form-select" id="sleepQuality"><option>Poor</option><option>Fair</option><option selected>Good</option><option>Excellent</option></select></div>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="saveSleepData()">Save Sleep Data</button>
+        ${window.AppState.vitalsHistory.length>0?`<div style="margin-top:20px;"><h4 style="margin-bottom:10px;font-size:14px;">Sleep History</h4>${window.AppState.vitalsHistory.slice(-5).reverse().map(v=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${v.sleepDuration||"—"}</span><span style="color:var(--text-muted);">${v.sleepTimeline||"—"}</span></div>`).join("")}</div>`:""}`;
+      break;
+
+    case "exerciseRecommendation":
+      title.innerText="Personalised Exercise Plan";
+      const age=window.AppState.user.age;
+      body.innerHTML=`
+        <div class="groq-badge">🤖 Personalised for Age ${age}</div>
+        <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">Safe, age-appropriate exercises tailored to your health profile.</p>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="list-item-card" onclick="alert('Chair Yoga: Seated forward bend, neck rolls, shoulder circles, ankle rotations. 15 min daily. Great for joint mobility.')"><div><strong>🧘 Chair Yoga</strong><div style="font-size:12px;color:var(--text-muted);">15 min · Low impact · Joints & flexibility</div></div><span class="badge-p success">Start</span></div>
+          <div class="list-item-card" onclick="alert('Morning Walk: Start with 10 min, build to 30 min over 2 weeks. Flat surface, comfortable shoes. Stop if chest pain.')"><div><strong>🚶 Morning Walk</strong><div style="font-size:12px;color:var(--text-muted);">20-30 min · Cardio · Heart health</div></div><span class="badge-p success">Start</span></div>
+          <div class="list-item-card" onclick="alert('Breathing Exercise: 4-7-8 technique. Inhale 4 sec, hold 7 sec, exhale 8 sec. Repeat 4 times. Reduces stress and blood pressure.')"><div><strong>🫁 Breathing Exercise</strong><div style="font-size:12px;color:var(--text-muted);">5-10 min · Reduces stress · Lowers BP</div></div><span class="badge-p success">Start</span></div>
+          <div class="list-item-card" onclick="alert('Gentle Stretching: Full body stretch sequence. Morning routine. Prevents stiffness and improves circulation.')"><div><strong>🤸 Gentle Stretching</strong><div style="font-size:12px;color:var(--text-muted);">10 min · Morning routine · Flexibility</div></div><span class="badge-p success">Start</span></div>
+          ${age>=65?`<div style="background:var(--coral-light);padding:14px;border-radius:var(--radius-sm);font-size:13px;color:#c44d34;"><strong>⚠️ Senior Safety:</strong> Always have someone nearby, stop if you feel chest pain or dizziness, stay hydrated.</div>`:""}
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;margin-top:16px;" onclick="closeAppModal();toggleFloatingChat();document.getElementById('floatChatInput').value='Create a weekly exercise plan for me based on my health profile';sendFloatChat()">🤖 Get AI Weekly Plan</button>`;
+      break;
+
+    case "nutritionGuidance":
+      title.innerText="Nutrition & Hydration Guidance";
+      const conditions2=(window.AppState.user.chronicConditions||[]).join(", ")||"None";
+      body.innerHTML=`
+        <div class="groq-badge">🤖 Personalised for Your Conditions</div>
+        <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">Conditions: <strong>${conditions2}</strong></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+          <div style="background:var(--sage-light);padding:16px;border-radius:var(--radius-sm);"><h4 style="font-size:14px;margin-bottom:8px;color:#2d7a55;">✅ Recommended</h4><ul style="list-style:none;font-size:13px;line-height:1.8;"><li>🥦 Leafy greens daily</li><li>🐟 Omega-3 fish (2x/week)</li><li>🥜 Nuts and seeds</li><li>🫐 Berries & colorful fruits</li><li>💧 8 glasses water/day</li></ul></div>
+          <div style="background:var(--coral-light);padding:16px;border-radius:var(--radius-sm);"><h4 style="font-size:14px;margin-bottom:8px;color:#c44d34;">⚠️ Limit/Avoid</h4><ul style="list-style:none;font-size:13px;line-height:1.8;"><li>🧂 High sodium foods</li><li>🍬 Refined sugars</li><li>🍟 Fried / processed foods</li><li>🥤 Sugary drinks</li><li>🥩 Red meat excess</li></ul></div>
+        </div>
+        <div style="background:var(--sky-light);padding:16px;border-radius:var(--radius-sm);margin-bottom:16px;">
+          <h4 style="font-size:14px;margin-bottom:8px;color:var(--sky-dark);">💧 Hydration Goal</h4>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="font-size:32px;">💧</div><div><div style="font-weight:700;font-size:18px;">${window.AppState.vitals.waterGlasses||0} / 8 glasses today</div><div class="adherence-bar-wrap" style="width:160px;margin-top:6px;"><div class="adherence-bar" style="width:${Math.min(100,((window.AppState.vitals.waterGlasses||0)/8)*100)}%;background:var(--sky);"></div></div></div></div>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="closeAppModal();toggleFloatingChat();document.getElementById('floatChatInput').value='Create a 7-day meal plan for my conditions: ${conditions2}';sendFloatChat()">🤖 Get AI Meal Plan</button>`;
+      break;
+
+    case "stressManagement":
+      title.innerText="Stress & Meditation Support";
+      body.innerHTML=`
+        <div style="text-align:center;padding:20px;background:white;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:20px;">
+          <div id="breathingCircleVisual" style="width:120px;height:120px;border-radius:50%;background:var(--sky-light);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--sky-dark);transition:all 4s ease-in-out;">Breathe</div>
+          <h4 id="breathInstructionTitle" style="margin-bottom:16px;">Click below to begin 4-7-8 breathing</h4>
+          <button class="btn-primary" onclick="runSimulatedBreathingAppLoop()">Start Breathing Exercise</button>
+        </div>
+        <div style="display:grid;gap:12px;">
+          <div class="list-item-card"><div><strong>🧘 5-min Body Scan</strong><div style="font-size:12px;color:var(--text-muted);">Guided relaxation from head to toe</div></div><button onclick="alert('Close your eyes. Take a slow breath. Starting from your head: relax your forehead… eyebrows… jaw… shoulders… Continue slowly down your body.')" class="badge-p info" style="border:none;cursor:pointer;">Start</button></div>
+          <div class="list-item-card"><div><strong>🌊 Progressive Muscle Relaxation</strong><div style="font-size:12px;color:var(--text-muted);">Tense and release muscle groups</div></div><button onclick="closeAppModal();toggleFloatingChat();document.getElementById('floatChatInput').value='Guide me through a 5-minute progressive muscle relaxation exercise';sendFloatChat()" class="badge-p info" style="border:none;cursor:pointer;">AI Guide</button></div>
+          <div class="list-item-card"><div><strong>🎵 Gratitude Practice</strong><div style="font-size:12px;color:var(--text-muted);">3 good things from today</div></div><button onclick="closeAppModal();toggleFloatingChat();document.getElementById('floatChatInput').value='Help me with a 3-minute gratitude practice for stress relief';sendFloatChat()" class="badge-p info" style="border:none;cursor:pointer;">Start</button></div>
+        </div>`;
+      break;
+
+    case "adminDashboardTerminal":
+      title.innerText="Admin System Terminal";
+      body.innerHTML=`
+        <div style="background:var(--sky-light);padding:16px;border-radius:var(--radius-sm);margin-bottom:20px;">
+          <h4 style="color:var(--sky-dark);margin-bottom:6px;">Master Administration Console</h4>
+          <p style="font-size:13px;">Firebase backend active. All data stored in Firestore.</p>
+        </div>
+        <div style="background:white;border:1px solid var(--border);padding:16px;border-radius:var(--radius-sm);margin-bottom:20px;">
+          <h4 style="margin-bottom:12px;">Active Patient Record</h4>
+          <div style="font-size:14px;line-height:1.8;"><strong>Name:</strong> ${window.AppState.user.name} · <strong>Age:</strong> ${window.AppState.user.age}<br><strong>Phone:</strong> ${window.AppState.user.phone||"—"} · <strong>Email:</strong> ${window.AppState.user.email||"—"}<br><strong>Emergency:</strong> ${window.AppState.user.emergencyContactName} (${window.AppState.user.emergencyContactPhone||"—"})<br><strong>Conditions:</strong> ${(window.AppState.user.chronicConditions||[]).join(", ")||"None"}<br><strong>Family Code:</strong> ${window.AppState.user.familyCode||"—"}</div>
+        </div>
+        <h4 style="margin-bottom:10px;">SOS Event Log</h4>
+        ${window.AppState.sosLogs.length>0?window.AppState.sosLogs.map(s=>`<div class="list-item-card"><div style="font-size:13px;">${s.timestamp?.toDate?s.timestamp.toDate().toLocaleString():s.timestamp||"—"} · ${s.patientName||"—"}</div><span class="badge-p danger">Dispatched</span></div>`).join(""):
+        `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:14px;">No SOS events logged.</div>`}
+        <div style="margin-top:20px;padding:14px;background:rgba(81,45,168,0.08);border-radius:var(--radius-sm);font-size:13px;color:#512DA8;"><strong>Firebase Status:</strong> Connected · Firestore: Active · Auth: Active</div>`;
+      break;
+
+    case "profileSettings":
+      title.innerText="Profile Settings";
+      body.innerHTML=`
+        <div class="form-group"><label class="form-label">Groq API Key</label><input type="password" class="form-input" id="settingsGroqKey" value="${window.AppState.user.groqApiKey||""}" placeholder="gsk_…"/><div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Get free key at <a href="https://console.groq.com" target="_blank" style="color:var(--sky);">console.groq.com</a></div></div>
+        <div class="form-group"><label class="form-label">Blood Group</label><select class="form-select" id="settingsBloodGroup"><option ${window.AppState.user.bloodGroup==="O+"?"selected":""}>O+</option><option ${window.AppState.user.bloodGroup==="O-"?"selected":""}>O-</option><option ${window.AppState.user.bloodGroup==="A+"?"selected":""}>A+</option><option ${window.AppState.user.bloodGroup==="A-"?"selected":""}>A-</option><option ${window.AppState.user.bloodGroup==="B+"?"selected":""}>B+</option><option ${window.AppState.user.bloodGroup==="B-"?"selected":""}>B-</option><option ${window.AppState.user.bloodGroup==="AB+"?"selected":""}>AB+</option><option ${window.AppState.user.bloodGroup==="AB-"?"selected":""}>AB-</option></select></div>
+        <div class="form-group"><label class="form-label">Known Allergies</label><input type="text" class="form-input" id="settingsAllergies" value="${window.AppState.user.allergies||""}" placeholder="Penicillin, Sulfa…"/></div>
+        <div class="form-group"><label class="form-label">Emergency Contact Name</label><input type="text" class="form-input" id="settingsEmergName" value="${window.AppState.user.emergencyContactName||""}"/></div>
+        <div class="form-group"><label class="form-label">Emergency Contact Phone</label><input type="tel" class="form-input" id="settingsEmergPhone" value="${window.AppState.user.emergencyContactPhone||""}"/></div>
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="saveProfileSettings()">Save Settings</button>`;
+      break;
+
+    default:
+      title.innerText=targetView;
+      body.innerHTML=`<p style="color:var(--text-muted);">Module loading…</p>`;
+  }
+};
+
+async function saveProfileSettings() {
+  window.AppState.user.groqApiKey = document.getElementById("settingsGroqKey")?.value.trim()||"";
+  window.AppState.user.bloodGroup = document.getElementById("settingsBloodGroup")?.value||"O+";
+  window.AppState.user.allergies = document.getElementById("settingsAllergies")?.value.trim()||"None";
+  window.AppState.user.emergencyContactName = document.getElementById("settingsEmergName")?.value.trim()||"";
+  window.AppState.user.emergencyContactPhone = document.getElementById("settingsEmergPhone")?.value.trim()||"";
+  await window.saveStateToLocalPipeline();
+  closeAppModal();
+  alert("✅ Settings saved!");
+}
+
+async function saveSleepData() {
+  window.AppState.vitals.sleepDuration = document.getElementById("sleepDur")?.value.trim()||window.AppState.vitals.sleepDuration;
+  window.AppState.vitals.sleepTimeline = document.getElementById("sleepTime")?.value.trim()||window.AppState.vitals.sleepTimeline;
+  await window.saveStateToLocalPipeline();
+  if(window._saveVitalsHistory) await window._saveVitalsHistory();
+  window.syncUI(); closeAppModal(); alert("✅ Sleep data saved!");
+}
+
+window.closeAppModal = function() { document.getElementById("systemAppOverlay").style.display="none"; };
+
+// Close on overlay click
+document.addEventListener("DOMContentLoaded",()=>{
+  const overlay=document.getElementById("systemAppOverlay");
+  if(overlay) overlay.addEventListener("click",(e)=>{ if(e.target===overlay) closeAppModal(); });
+  // Add profile settings link to nav
+  const navLinks = document.querySelector(".nav-links");
+  if(navLinks){
+    const settingsBtn = document.createElement("button");
+    settingsBtn.style.cssText="background:none;border:none;cursor:pointer;font-size:15px;color:var(--text-muted);font-weight:500;";
+    settingsBtn.innerText="⚙️";
+    settingsBtn.title="Profile Settings";
+    settingsBtn.onclick=()=>openAppModal("profileSettings");
+    navLinks.insertBefore(settingsBtn,navLinks.lastElementChild);
+  }
+});
+
+// ─── BREATHING ───
+function runSimulatedBreathingAppLoop() {
+  const titleEl=document.getElementById("breathInstructionTitle");
+  const circleEl=document.getElementById("breathingCircleVisual");
+  if(!titleEl||!circleEl) return;
+  let i=0;
+  const cycles=[
+    {text:"🌬️ Breathe IN — 4 seconds",scale:"scale(1.5)",bg:"#E8F5EE",color:"#2d7a55"},
+    {text:"🛑 HOLD — 7 seconds",scale:"scale(1.5)",bg:"#fff6e0",color:"#9b6e00"},
+    {text:"💨 Breathe OUT — 8 seconds",scale:"scale(1.0)",bg:"#EBF4FF",color:"var(--sky-dark)"}
+  ];
+  const durations=[4000,7000,8000];
+  function step(){ if(!document.getElementById("breathingCircleVisual")) return; const c=cycles[i%3]; titleEl.innerText=c.text; circleEl.style.transform=c.scale; circleEl.style.backgroundColor=c.bg; circleEl.style.color=c.color; i++; setTimeout(step,durations[(i-1)%3]); }
+  step();
+}
+
+window.syncUI = window.syncUI || syncStateToUIRenderPipeline;
+
+function syncStateToUIRenderPipeline() { if(window.syncUI && window.syncUI !== syncStateToUIRenderPipeline) window.syncUI(); }
+</script>
+</body>
+</html>
